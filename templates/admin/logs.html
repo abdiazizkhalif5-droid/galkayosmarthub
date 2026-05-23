@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block page_title %}Security Logs{% endblock %}
+{% block content %}
+<div class="gsh-panel mb-4">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <h2 class="title mb-1">Security & System Logs</h2>
+      <p class="text-muted mb-0">Track all administrative actions, login attempts, and system modifications.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+      <button class="btn btn-outline-danger btn-sm">
+        <i data-lucide="trash-2" class="me-1" style="width:14px"></i> Clear Old Logs
+      </button>
+      <button class="btn btn-outline-secondary btn-sm">
+        <i data-lucide="download" class="me-1" style="width:14px"></i> Export Logs
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="gsh-panel">
+  <div class="table-responsive">
+    <table class="gsh-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Action</th>
+          <th>Resource</th>
+          <th>IP Address</th>
+          <th>Status</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="gsh-avatar-xs"></div>
+              <div class="fw-bold">{{ log.user.username|default:"System" }}</div>
+            </div>
+          </td>
+          <td>
+            <span class="badge {% if 'Login' in log.action %}badge-info{% elif 'Delete' in log.action or 'Reject' in log.action %}badge-danger{% elif 'Approve' in log.action or 'Create' in log.action %}badge-success{% else %}badge-secondary{% endif %}">
+              {{ log.action }}
+            </span>
+          </td>
+          <td><span class="smaller text-muted">System Resource</span></td>
+          <td><code class="smaller">{{ log.ip_address|default:"127.0.0.1" }}</code></td>
+          <td><span class="badge badge-success">Success</span></td>
+          <td>{{ log.timestamp|date:"M d, Y H:i:s" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center py-4 text-muted">No security logs found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .gsh-avatar-xs { width: 24px; height: 24px; border-radius: 50%; background: #E2E8F0; }
+  code { background: #F1F5F9; padding: 2px 6px; border-radius: 4px; color: #475569; }
+  .badge-info { background: #E0F2FE; color: #0369A1; }
+</style>
+{% endblock %}

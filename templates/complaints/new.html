@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block page_title %}Submit Complaint{% endblock %}
+{% block content %}
+<div class="gsh-auth-bg">
+  <div class="gsh-auth-card">
+    <div class="title">Report an Issue</div>
+    <div class="sub">Anonymous complaints are welcome. Your identity is not stored.</div>
+    {% if request.GET.submitted %}
+      <div class="alert alert-success mt-2">
+        Your complaint has been submitted successfully. Thank you for helping improve the community.
+      </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="row g-3" id="complaintForm">
+      {% csrf_token %}
+      
+      <!-- Print Header (Visible only in Print) -->
+      <div class="print-header">
+        <h1>Gaalkacyo Smart Hub</h1>
+        <h3>Complaint Submission Form</h3>
+        <p>Date: {{ now|date:"F d, Y" }} | Status: {% if request.GET.submitted %}SUBMITTED{% else %}NEW-DRAFT{% endif %}</p>
+      </div>
+      <div class="col-12">
+        <div class="gsh-panel-title">Complaint Details</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Title</label>
+        {{ form.title }}
+        <div class="invalid-feedback">Complaint Title is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Category</label>
+        {{ form.category }}
+        <div class="invalid-feedback">Please select a category.</div>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Description</label>
+        {{ form.description }}
+        <div class="invalid-feedback">Description is required.</div>
+      </div>
+      <div class="col-12">
+        <div class="gsh-panel-title">Location</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Location / Area</label>
+        {{ form.location }}
+        <div class="invalid-feedback">Location is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Address (optional)</label>
+        {{ form.address }}
+      </div>
+      <div class="col-12">
+        <div class="gsh-panel-title">Upload Evidence</div>
+      </div>
+      <div class="col-12">
+        <div class="gsh-dropzone" id="evidenceDrop">
+          <div>Drag & drop image here or click to upload</div>
+        </div>
+        {{ form.image }}
+        <div class="invalid-feedback">Please upload at least one image (JPG/PNG, max 5MB).</div>
+        <div id="preview" class="mt-2"></div>
+      </div>
+      <div class="col-12 d-flex justify-content-end gap-2">
+        {% if request.GET.submitted %}
+        <button type="button" class="btn btn-outline-dark" onclick="window.print()">
+          <i data-lucide="printer" class="me-2" style="width:18px"></i>Print Receipt
+        </button>
+        {% endif %}
+        <button class="btn gsh-btn-primary" {% if request.GET.submitted %}disabled{% endif %}>Submit Complaint</button>
+      </div>
+      {{ form.spam_guard }}
+    </form>
+    <div class="text-muted small mt-2">Submitted By: Anonymous Citizen</div>
+  </div>
+</div>
+<script>
+(function(){
+  const form = document.getElementById('complaintForm');
+  const dz = document.getElementById('evidenceDrop');
+  const fileInput = document.querySelector('[name="image"]');
+  const preview = document.getElementById('preview');
+  dz.addEventListener('click', ()=> fileInput && fileInput.click());
+  dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('dragging'); });
+  dz.addEventListener('dragleave', ()=> dz.classList.remove('dragging'));
+  dz.addEventListener('drop', e=>{
+    e.preventDefault();
+    dz.classList.remove('dragging');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      fileInput.files = e.dataTransfer.files;
+      renderPreview(e.dataTransfer.files[0]);
+    }
+  });
+  fileInput.addEventListener('change', ()=> {
+    if (fileInput.files && fileInput.files[0]) renderPreview(fileInput.files[0]);
+  });
+  function renderPreview(file){
+    const ok = /image\/(jpeg|jpg|png)/.test(file.type);
+    if (!ok) { setInvalid('image', 'Only JPG or PNG images are allowed.'); return; }
+    if (file.size > 5*1024*1024) { setInvalid('image', 'Image too large. Max 5MB.'); return; }
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    img.style.maxWidth = '200px';
+    img.style.borderRadius = '8px';
+    preview.innerHTML = '';
+    preview.appendChild(img);
+    clearInvalid('image');
+  }
+  function setInvalid(name, msg){
+    const el = document.querySelector('[name="'+name+'"]');
+    const fb = el.parentElement.querySelector('.invalid-feedback');
+    el.classList.add('is-invalid');
+    if (fb) { fb.textContent = msg || fb.textContent; fb.style.display='block'; }
+  }
+  function clearInvalid(name){
+    const el = document.querySelector('[name="'+name+'"]');
+    const fb = el.parentElement.querySelector('.invalid-feedback');
+    el.classList.remove('is-invalid');
+    if (fb) { fb.style.display='none'; }
+  }
+  form.addEventListener('submit', (e)=>{
+    const req = ['title','category','description','location','image'];
+    let ok = true;
+    req.forEach(name=>{
+      const el = document.querySelector('[name="'+name+'"]');
+      const val = (el.type==='file') ? (el.files && el.files.length>0) : !!(el.value||'').trim();
+      if (!val){
+        ok = false;
+        setInvalid(name);
+      } else {
+        clearInvalid(name);
+      }
+    });
+    if (!ok) {
+      e.preventDefault();
+      alert('Please complete all required fields before submitting.');
+    }
+  });
+})();
+</script>
+{% endblock %}

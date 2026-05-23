@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block page_title %}Email Verification Required{% endblock %}
+{% block content %}
+<div class="gsh-auth-bg">
+  <div class="gsh-auth-card">
+    <div class="title">Verify your email</div>
+    <div class="sub">We sent a verification link to <strong>{{ email }}</strong>.</div>
+    {% if error %}<div class="alert alert-warning mt-2">{{ error }}</div>{% endif %}
+    {% if verified %}
+      <div class="alert alert-success mt-2">Your email is already verified.</div>
+      <a href="/business/dashboard" class="btn btn-primary mt-3">Go to Dashboard</a>
+    {% else %}
+      <p class="mt-2">Please check your inbox and click the link to verify. If you didn't receive it:</p>
+      <form method="post" action="/business/resend-verification/">
+        {% csrf_token %}
+        <button class="btn btn-primary">Resend Verification Email</button>
+        <a class="btn btn-outline-secondary" href="/business/dashboard">Continue</a>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

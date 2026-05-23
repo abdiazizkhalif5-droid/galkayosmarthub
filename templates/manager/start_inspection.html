@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Start New Inspection{% endblock %}
+{% block page_title_header %}New Business Inspection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="gsh-panel shadow-sm border-0">
+            <div class="gsh-panel-header bg-white border-bottom p-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-3 text-primary">
+                        <i data-lucide="clipboard-list" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">New Inspection Record</h5>
+                        <p class="text-muted small mb-0">Fill in the details to automatically assign a tax grade.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="gsh-panel-body p-4">
+                <form method="post" class="gsh-form">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">Select Business</label>
+                            {{ form.business }}
+                            {% if form.business.errors %}
+                                <div class="text-danger small mt-1">{{ form.business.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Business Type</label>
+                            {{ form.business_type }}
+                            {% if form.business_type.errors %}
+                                <div class="text-danger small mt-1">{{ form.business_type.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Business Size</label>
+                            {{ form.business_size }}
+                            {% if form.business_size.errors %}
+                                <div class="text-danger small mt-1">{{ form.business_size.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Estimated Monthly Income ($)</label>
+                            {{ form.estimated_income }}
+                            {% if form.estimated_income.errors %}
+                                <div class="text-danger small mt-1">{{ form.estimated_income.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Payment Cycle</label>
+                            {{ form.payment_deadline }}
+                            {% if form.payment_deadline.errors %}
+                                <div class="text-danger small mt-1">{{ form.payment_deadline.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">Inspection Notes</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="text-danger small mt-1">{{ form.notes.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-5 d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm d-flex align-items-center gap-2">
+                            <i data-lucide="save" style="width: 18px;"></i>
+                            Save & Generate Tax
+                        </button>
+                        <a href="{% url 'manager_tax_management' %}" class="btn btn-light px-4 py-2 rounded-3">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <div class="card border-0 shadow-sm bg-info bg-opacity-10">
+                <div class="card-body">
+                    <h6 class="fw-bold text-info mb-2 d-flex align-items-center gap-2">
+                        <i data-lucide="info" style="width: 18px;"></i>
+                        Automated Grading Logic
+                    </h6>
+                    <p class="small text-muted mb-0">
+                        Tax grades are automatically assigned based on business size:<br>
+                        - <strong>Large:</strong> Grade A ($1000)<br>
+                        - <strong>Medium:</strong> Grade B ($500)<br>
+                        - <strong>Small:</strong> Grade C ($250)<br>
+                        - <strong>Very Small:</strong> Grade D ($100)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

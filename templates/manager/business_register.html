@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block page_title %}Register New Business{% endblock %}
+
+{% block head %}
+<style>
+  :root {
+    --admin-primary: #4A90E2;
+    --admin-bg: #F5F7FA;
+    --admin-border: #E2E8F0;
+  }
+
+  .form-section {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+    border: 1px solid var(--admin-border);
+  }
+
+  .form-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2D3748;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #4A5568;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .form-control, .form-select {
+    border-radius: 10px;
+    padding: 12px 16px;
+    border: 1px solid var(--admin-border);
+    transition: all 0.2s;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+  }
+
+  .error-message {
+    color: #E53E3E;
+    font-size: 0.8rem;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .btn-submit {
+    background-color: var(--admin-primary);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .btn-submit:hover {
+    background-color: #357ABD;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+  }
+
+  .btn-print {
+    background: #2D3748;
+    color: white;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .is-invalid {
+    border-color: #E53E3E !important;
+  }
+
+  /* Custom Print Styling */
+  @media print {
+    .gsh-sidebar, .gsh-topbar, .btn-submit, .form-section-title i {
+      display: none !important;
+    }
+    .form-section {
+      box-shadow: none !important;
+      border: 1px solid #000 !important;
+      margin-bottom: 20px !important;
+      padding: 20px !important;
+    }
+    body { background: white !important; }
+  }
+</style>
+{% endblock %}
+
+{% block page_title_header %}Register New Business{% endblock %}
+
+{% block page_actions %}
+<button type="button" class="btn-print" onclick="window.print()">
+  <i data-lucide="printer" style="width:18px"></i> Print Form
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <form method="post" enctype="multipart/form-data" id="businessForm" novalidate>
+    {% csrf_token %}
+    
+    <div class="row">
+      <!-- Owner Information -->
+      <div class="col-lg-6">
+        <div class="form-section">
+          <div class="form-section-title">
+            <i data-lucide="user" class="text-primary"></i> Owner Information
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Owner Full Name</label>
+            {{ form.owner_full_name }}
+            {% if form.owner_full_name.errors %}
+              <div class="error-message">{{ form.owner_full_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Phone Number</label>
+            <div class="phone-wrapper">
+              <span class="country-code">+252</span>
+              <input type="text" name="owner_phone" id="id_owner_phone" class="phone-field" placeholder="9XXXXXXXX" maxlength="9" required value="{{ form.owner_phone.value|default:'' }}">
+            </div>
+            <div class="phone-error">Enter a valid Somali phone number (8–9 digits)</div>
+            {% if form.owner_phone.errors %}
+              <div class="error-message">{{ form.owner_phone.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            {{ form.owner_email }}
+            {% if form.owner_email.errors %}
+              <div class="error-message">{{ form.owner_email.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            {{ form.owner_password }}
+            {% if form.owner_password.errors %}
+              <div class="error-message">{{ form.owner_password.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text smaller text-muted">Minimum 8 characters.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Business Information -->
+      <div class="col-lg-6">
+        <div class="form-section">
+          <div class="form-section-title">
+            <i data-lucide="building" class="text-primary"></i> Business Details
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Business Name</label>
+            {{ form.business_name }}
+            {% if form.business_name.errors %}
+              <div class="error-message">{{ form.business_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Business Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}
+              <div class="error-message">{{ form.category.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Location</label>
+            {{ form.location }}
+            {% if form.location.errors %}
+              <div class="error-message">{{ form.location.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Previous Tax Status</label>
+            {{ form.previous_tax_status }}
+          </div>
+
+          <div class="mb-3" id="tax_amount_container" style="display: none;">
+            <label class="form-label">Previous Tax Amount ($)</label>
+            {{ form.previous_tax_due }}
+            {% if form.previous_tax_due.errors %}
+              <div class="error-message">{{ form.previous_tax_due.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents & Images -->
+      <div class="col-12">
+        <div class="form-section">
+          <div class="form-section-title">
+            <i data-lucide="file-text" class="text-primary"></i> Documents & Media
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Business Image (Photo)</label>
+              {{ form.photo }}
+              {% if form.photo.errors %}
+                <div class="error-message">{{ form.photo.errors.0 }}</div>
+              {% endif %}
+              <div class="form-text smaller text-muted">PNG, JPG or JPEG. Max 5MB.</div>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Business Documents (License/ID)</label>
+              {{ form.business_documents }}
+              {% if form.business_documents.errors %}
+                <div class="error-message">{{ form.business_documents.errors.0 }}</div>
+              {% endif %}
+              <div class="form-text smaller text-muted">PDF or Images. Max 10MB.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 offset-md-4">
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Submit Registration
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const taxStatus = document.getElementById('id_previous_tax_status');
+  const taxContainer = document.getElementById('tax_amount_container');
+  const form = document.getElementById('businessForm');
+
+  // Toggle tax amount visibility
+  function toggleTax() {
+    if (taxStatus.value === 'HAS_TAX') {
+      taxContainer.style.display = 'block';
+    } else {
+      taxContainer.style.display = 'none';
+    }
+  }
+
+  taxStatus.addEventListener('change', toggleTax);
+  toggleTax(); // Initial state
+
+  // Client-side validation
+  form.addEventListener('submit', function(e) {
+    let isValid = true;
+    const inputs = form.querySelectorAll('input[required], select[required]');
+    
+    inputs.forEach(input => {
+      const errorDiv = input.parentElement.querySelector('.error-message');
+      if (errorDiv) errorDiv.remove();
+
+      if (!input.value) {
+        isValid = false;
+        input.classList.add('is-invalid');
+        const err = document.createElement('div');
+        err.className = 'error-message';
+        err.innerText = 'This field is required';
+        input.parentElement.appendChild(err);
+      } else {
+        input.classList.remove('is-invalid');
+      }
+
+      // Specific validation: Name (letters only)
+      if (input.name === 'owner_full_name' && /\d/.test(input.value)) {
+        isValid = false;
+        input.classList.add('is-invalid');
+        const err = document.createElement('div');
+        err.className = 'error-message';
+        err.innerText = 'Only letters allowed';
+        input.parentElement.appendChild(err);
+      }
+
+      // Specific validation: Phone (8-9 digits)
+      if (input.name === 'owner_phone') {
+        const phoneVal = input.value.replace(/\D/g, '');
+        if (phoneVal.length < 8 || phoneVal.length > 9) {
+          isValid = false;
+          input.classList.add('is-invalid');
+          const err = document.createElement('div');
+          err.className = 'error-message';
+          err.innerText = 'Enter a valid Somali phone number (8–9 digits)';
+          input.parentElement.parentElement.appendChild(err);
+        }
+      }
+
+      // Specific validation: Password (min 8)
+      if (input.name === 'owner_password' && input.value.length < 8) {
+        isValid = false;
+        input.classList.add('is-invalid');
+        const err = document.createElement('div');
+        err.className = 'error-message';
+        err.innerText = 'Password must be at least 8 characters';
+        input.parentElement.appendChild(err);
+      }
+    });
+
+    if (!isValid) {
+      e.preventDefault();
+      const firstError = form.querySelector('.is-invalid');
+      if (firstError) {
+        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

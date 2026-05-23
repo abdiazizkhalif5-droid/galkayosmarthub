@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Business Inspection - {{ business.business_name }}{% endblock %}
+{% block page_title_header %}Business Inspection & Grading{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="gsh-panel shadow-sm border-0">
+            <div class="gsh-panel-header bg-white border-bottom p-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-3 text-primary">
+                        <i data-lucide="search" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">{{ business.business_name }}</h5>
+                        <p class="text-muted small mb-0">Reg: {{ business.registration_number }} | Owner: {{ business.owner.get_full_name }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="gsh-panel-body p-4">
+                <form method="post" class="gsh-form">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Business Type</label>
+                            {{ form.business_type }}
+                            {% if form.business_type.errors %}
+                                <div class="text-danger small mt-1">{{ form.business_type.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Business Size</label>
+                            {{ form.business_size }}
+                            {% if form.business_size.errors %}
+                                <div class="text-danger small mt-1">{{ form.business_size.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Estimated Monthly Income ($)</label>
+                            {{ form.estimated_income }}
+                            {% if form.estimated_income.errors %}
+                                <div class="text-danger small mt-1">{{ form.estimated_income.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Payment Deadline</label>
+                            {{ form.payment_deadline }}
+                            {% if form.payment_deadline.errors %}
+                                <div class="text-danger small mt-1">{{ form.payment_deadline.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">Inspection Notes</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="text-danger small mt-1">{{ form.notes.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-5 d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm d-flex align-items-center gap-2">
+                            <i data-lucide="check-circle" style="width: 18px;"></i>
+                            Complete Inspection & Grade
+                        </button>
+                        <a href="{% url 'manager_businesses_records' %}" class="btn btn-light px-4 py-2 rounded-3">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <div class="card border-0 shadow-sm bg-info bg-opacity-10">
+                <div class="card-body">
+                    <h6 class="fw-bold text-info mb-2 d-flex align-items-center gap-2">
+                        <i data-lucide="info" style="width: 18px;"></i>
+                        Grading Rules Info
+                    </h6>
+                    <p class="small text-muted mb-0">
+                        The system uses the estimated income to assign grades:<br>
+                        - <strong>Grade A:</strong> Income > $1000 ($1000 Tax)<br>
+                        - <strong>Grade B:</strong> $500 - $1000 ($500 Tax)<br>
+                        - <strong>Grade C:</strong> $200 - $499 ($250 Tax)<br>
+                        - <strong>Grade D:</strong> Income < $200 ($100 Tax)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

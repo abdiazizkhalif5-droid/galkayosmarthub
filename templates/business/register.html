@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% block page_title %}Business Registration{% endblock %}
+{% block content %}
+<div class="gsh-stepper">
+  <div class="gsh-step active" data-step="1">Details</div>
+  <div class="gsh-step" data-step="2">Documents</div>
+  <div class="gsh-step" data-step="3">Review</div>
+  <div class="gsh-step-indicator"></div>
+</div>
+<div class="gsh-panel">
+  {% if request.GET.submitted %}
+    <div class="alert alert-success text-center py-4">
+      <i data-lucide="check-circle" class="text-success mb-3" style="width:48px; height:48px"></i>
+      <h3 class="mb-2">Business Registered Successfully!</h3>
+      <p class="mb-4 text-muted">The registration has been saved to the Business Records. The form is now ready for the next entry.</p>
+      <a href="{% url 'business_register' %}" class="btn gsh-btn-primary px-4">Register Another Business</a>
+    </div>
+    {% else %}
+    <form method="post" enctype="multipart/form-data" id="regForm">
+      {% csrf_token %}
+    
+    <!-- Print Header (Visible only in Print) -->
+    <div class="print-header">
+      <h1>Gaalkacyo Smart Hub</h1>
+      <h3>Business Registration Application</h3>
+      <p>Date: {{ now|date:"F d, Y" }} | Status: {% if request.GET.submitted %}SUBMITTED{% else %}NEW-APPLICATION{% endif %}</p>
+    </div>
+    <div class="gsh-steps-container">
+      <div class="gsh-step-pane active" data-step="1">
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="gsh-panel-title">Owner Information</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label"><i data-lucide="user"></i> Full Name</label>
+            {{ form.owner_full_name }}
+            <div class="invalid-feedback">Full Name is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label"><i data-lucide="phone"></i> Phone Number</label>
+            <div class="phone-wrapper">
+              <span class="country-code">+252</span>
+              <input type="text" name="owner_phone" id="id_owner_phone" class="phone-field" placeholder="9XXXXXXXX" maxlength="9" required value="{{ form.owner_phone.value|default:'' }}">
+            </div>
+            <div class="phone-error">Enter a valid Somali phone number (8–9 digits)</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label"><i data-lucide="mail"></i> Email Address</label>
+            {{ form.owner_email }}
+            <div class="invalid-feedback">Email is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label"><i data-lucide="lock"></i> Password</label>
+            {{ form.owner_password }}
+            <div class="invalid-feedback">Password is required.</div>
+          </div>
+          <div class="col-12 mt-3">
+            <div class="gsh-panel-title">Business Information</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label"><i data-lucide="store"></i> Business Name</label>
+            {{ form.business_name }}
+            <div class="invalid-feedback">Business Name is required.</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i data-lucide="tags"></i> Category</label>
+            {{ form.category }}
+            <div class="invalid-feedback">Please select a business category.</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i data-lucide="map-pin"></i> Location</label>
+            {{ form.location }}
+            <div class="invalid-feedback">Location is required.</div>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label"><i data-lucide="file-text"></i> Description</label>
+            {{ form.description }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label"><i data-lucide="map"></i> Address</label>
+            {{ form.address }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i data-lucide="map"></i> District / Area</label>
+            {{ form.district }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i data-lucide="pin"></i> Map Location (optional)</label>
+            {{ form.map_location }}
+          </div>
+          <div class="col-12 mt-3">
+            <div class="gsh-panel-title">Tax Information</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label"><i data-lucide="info"></i> Previous Tax Status</label>
+            {{ form.previous_tax_status }}
+          </div>
+          <div class="col-md-6" id="tax_due_container" style="display:none">
+            <label class="form-label"><i data-lucide="dollar-sign"></i> Previous Tax Amount</label>
+            {{ form.previous_tax_due }}
+          </div>
+        </div>
+      </div>
+      <div class="gsh-step-pane" data-step="2">
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="gsh-panel-title">Business Media</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label"><i data-lucide="image"></i> Business Logo</label>
+            {{ form.logo }}
+            <div class="invalid-feedback">Business Logo is required.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label"><i data-lucide="image"></i> Business Photo</label>
+            {{ form.photo }}
+            <div class="invalid-feedback">Business Image is required.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label"><i data-lucide="image"></i> Shop Image</label>
+            {{ form.shop_image }}
+          </div>
+          <div class="col-12 mt-3">
+            <div class="gsh-panel-title">Verification Documents</div>
+          </div>
+          <div class="col-md-6">
+            <div class="gsh-dropzone" data-input="id_id_document">
+              <div>Drag & drop ID document or click</div>
+            </div>
+            {{ form.id_document }}
+            <div class="invalid-feedback">Required business document is missing.</div>
+          </div>
+          <div class="col-md-6">
+            <div class="gsh-dropzone" data-input="id_proof_location">
+              <div>Drag & drop proof of location or click</div>
+            </div>
+            {{ form.proof_location }}
+          </div>
+        </div>
+      </div>
+      <div class="gsh-step-pane" data-step="3">
+        <div class="gsh-review">
+          <div class="gsh-panel-title">Review & Confirm Registration</div>
+          <div class="alert alert-info small mb-3">
+            <i data-lucide="info" class="me-1"></i> Please review your information below. Click <strong>Confirm & Submit</strong> to complete your registration.
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6"><strong>Owner Name:</strong> <span id="rev_owner_name" class="text-primary"></span></div>
+            <div class="col-md-6"><strong>Owner Email:</strong> <span id="rev_owner_email" class="text-primary"></span></div>
+            <div class="col-md-6"><strong>Owner Phone:</strong> <span id="rev_owner_phone" class="text-primary"></span></div>
+            <div class="col-md-6"><strong>Business Name:</strong> <span id="rev_business_name" class="text-primary"></span></div>
+            <div class="col-md-6"><strong>Category:</strong> <span id="rev_category" class="text-primary"></span></div>
+            <div class="col-md-6"><strong>Location:</strong> <span id="rev_location" class="text-primary"></span></div>
+            <div class="col-md-6"><strong>Address:</strong> <span id="rev_address" class="text-primary"></span></div>
+            <div class="col-md-3"><strong>District:</strong> <span id="rev_district" class="text-primary"></span></div>
+            <div class="col-md-3"><strong>Map:</strong> <span id="rev_map" class="text-primary"></span></div>
+            <div class="col-md-6"><strong>Tax Status:</strong> <span id="rev_tax" class="text-primary"></span></div>
+            <div class="col-12"><strong>Description:</strong> <div id="rev_description" class="p-2 bg-light rounded small mt-1"></div></div>
+            <div class="col-12 mt-2">
+              <div class="gsh-panel-title h6">Attached Documents</div>
+              <div class="d-flex gap-3 mt-2">
+                <div class="small">Logo: <span id="rev_logo" class="badge bg-secondary"></span></div>
+                <div class="small">Photo: <span id="rev_photo" class="badge bg-secondary"></span></div>
+                <div class="small">ID Doc: <span id="rev_doc" class="badge bg-secondary"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 p-3 border rounded bg-light">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="confirmData" required>
+              <label class="form-check-label small" for="confirmData">
+                I confirm that all information provided above is accurate and complete.
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-between mt-3 position-sticky" style="bottom:0; background:transparent; padding-top:12px">
+      <button type="button" class="btn btn-outline-primary" id="prevStep">Back to Edit</button>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-secondary" id="nextStep">Next</button>
+        <button type="submit" class="btn gsh-btn-primary" id="submitBtn" style="display:none">Submit</button>
+      </div>
+    </div>
+    {{ form.spam_guard }}
+    </form>
+    {% endif %}
+  </div>
+<script>
+  (function(){
+    const steps = Array.from(document.querySelectorAll('.gsh-step'));
+    const panes = Array.from(document.querySelectorAll('.gsh-step-pane'));
+    const nextBtn = document.getElementById('nextStep');
+    const prevBtn = document.getElementById('prevStep');
+    const submitBtn = document.getElementById('submitBtn');
+    let current = 0;
+    function fillReview(){
+      const g = id => document.getElementById(id);
+      const val = name => {
+        const el = document.querySelector('[name="'+name+'"]');
+        return el ? (el.value || '').trim() : '';
+      };
+      g('rev_owner_name').textContent = val('owner_full_name');
+      g('rev_owner_email').textContent = val('owner_email');
+      g('rev_owner_phone').textContent = val('owner_phone');
+      g('rev_business_name').textContent = val('business_name');
+      g('rev_category').textContent = val('category');
+      g('rev_location').textContent = val('location');
+      g('rev_address').textContent = val('address');
+      g('rev_district').textContent = val('district');
+      g('rev_map').textContent = val('map_location') || 'Not specified';
+      
+      const taxStatus = val('previous_tax_status');
+      const taxDue = val('previous_tax_due');
+      g('rev_tax').textContent = taxStatus === 'HAS_TAX' ? `Has Tax ($${taxDue})` : 'No Previous Tax';
+      
+      g('rev_description').textContent = val('description') || 'No description provided';
+      
+      const fval = name => {
+        const el = document.querySelector('[name="'+name+'"]');
+        if (!el) return 'Missing';
+        if (el.type==='file') return (el.files && el.files.length>0) ? 'Ready' : 'Missing';
+        return (el.value||'').trim() ? 'Ready' : 'Missing';
+      };
+      g('rev_logo').textContent = fval('logo');
+      g('rev_photo').textContent = fval('photo');
+      g('rev_doc').textContent = fval('id_document');
+    }
+
+    function showStep(i){
+      panes.forEach((p, idx)=>p.classList.toggle('active', idx===i));
+      steps.forEach((s, idx)=>s.classList.toggle('active', idx===i));
+      prevBtn.style.display = i===0 ? 'none':'inline-block';
+      nextBtn.style.display = i===2 ? 'none':'inline-block';
+      submitBtn.style.display = i===2 ? 'inline-block':'none';
+      prevBtn.textContent = i===2 ? 'Edit Information' : 'Back';
+      if (i===2) fillReview();
+    }
+    const messages = {
+      owner_full_name: 'Full Name is required.',
+      owner_email: 'Email is required.',
+      owner_phone: 'Phone Number is required.',
+      owner_password: 'Password is required.',
+      business_name: 'Business Name is required.',
+      category: 'Please select a business category.',
+      location: 'Location is required.',
+      logo: 'Business Logo is required.',
+      photo: 'Business Image is required.',
+      id_document: 'Required business document is missing.',
+    };
+
+    function markInvalid(name, msg){
+      const el = document.querySelector('[name="'+name+'"]');
+      if (!el) return;
+      el.classList.add('is-invalid');
+      el.classList.remove('is-valid');
+      el.style.backgroundColor = '#fff5f5'; // Light red background
+      let fb = el.parentElement && el.parentElement.querySelector('.invalid-feedback');
+      if (!fb) {
+        fb = document.createElement('div');
+        fb.className = 'invalid-feedback';
+        el.parentElement.appendChild(fb);
+      }
+      fb.textContent = msg || messages[name] || 'This field is required';
+      fb.style.display = 'block';
+    }
+
+    function clearInvalid(name){
+      const el = document.querySelector('[name="'+name+'"]');
+      if (!el) return;
+      el.classList.remove('is-invalid');
+      el.classList.add('is-valid');
+      el.style.backgroundColor = ''; // Reset background
+      const fb = el.parentElement && el.parentElement.querySelector('.invalid-feedback');
+      if (fb) { fb.style.display = 'none'; }
+    }
+
+    function validateField(el, showErrors = true) {
+      const name = el.getAttribute('name');
+      const val = (el.type === 'file') ? (el.files && el.files.length > 0) : (el.value || '').trim();
+      
+      // 1. Check Required
+      if (!val) {
+        if (showErrors && messages[name]) {
+          markInvalid(name, messages[name]);
+        }
+        return false;
+      }
+
+      // 2. Format Validation
+      if (name === 'owner_full_name' || name === 'business_name') {
+        const nameRegex = /^[A-Za-z\s]+$/;
+        if (!nameRegex.test(val)) {
+          if (showErrors) markInvalid(name, 'Only letters are allowed in this field');
+          return false;
+        }
+      }
+
+      if (name === 'owner_email') {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(val)) {
+          if (showErrors) markInvalid(name, 'Invalid email address');
+          return false;
+        }
+      }
+
+      if (name === 'owner_phone') {
+        const numRegex = /^\d{8,9}$/;
+        if (!numRegex.test(val)) {
+          if (showErrors) markInvalid(name, 'Enter a valid Somali phone number (8–9 digits)');
+          return false;
+        }
+      }
+
+      if (name === 'previous_tax_due') {
+        const numRegex = /^\d+(\.\d+)?$/;
+        if (!numRegex.test(val)) {
+          if (showErrors) markInvalid(name, 'Only numbers are allowed in this field');
+          return false;
+        }
+      }
+
+      if (name === 'owner_password') {
+        if (val.length < 8) {
+          if (showErrors) markInvalid(name, 'Password must be at least 8 characters');
+          return false;
+        }
+      }
+
+      if (showErrors) clearInvalid(name);
+      return true;
+    }
+
+    // Input blocking for specific fields
+    document.querySelectorAll('[name="owner_full_name"], [name="business_name"]').forEach(el => {
+      el.addEventListener('keypress', (e) => {
+        if (!/[A-Za-z\s]/.test(e.key)) {
+          e.preventDefault();
+        }
+      });
+      // Also handle paste and other inputs
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/[^A-Za-z\s]/g, '');
+      });
+    });
+
+    document.querySelectorAll('[name="owner_phone"]').forEach(el => {
+      el.addEventListener('keypress', (e) => {
+        if (!/[0-9]/.test(e.key)) {
+          e.preventDefault();
+        }
+      });
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/[^0-9]/g, '');
+        if (el.value.length > 9) el.value = el.value.slice(0, 9);
+      });
+    });
+
+    document.querySelectorAll('[name="previous_tax_due"]').forEach(el => {
+      el.addEventListener('keypress', (e) => {
+        const allowed = /[0-9.]/;
+        if (!allowed.test(e.key)) {
+          e.preventDefault();
+        }
+      });
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/[^0-9.]/g, '');
+      });
+    });
+
+    function requiredFilledForStep(i, showErrors){
+      const req1 = ['owner_full_name','owner_email','owner_phone','owner_password','business_name','category','location','previous_tax_status'];
+      const req2 = ['logo','photo','id_document'];
+      const fields = i===0 ? req1 : (i===1 ? req2 : []);
+      let ok = true;
+      let firstErrorField = null;
+
+      fields.forEach(f=>{
+        const el = document.querySelector('[name="'+f+'"]');
+        if (!el) return;
+        
+        const isFieldValid = validateField(el, showErrors);
+        if (!isFieldValid) {
+          ok = false;
+          if (!firstErrorField) firstErrorField = el;
+        }
+      });
+      
+      // Special check for tax due if status is HAS_TAX
+      if (i === 0) {
+        const statusEl = document.querySelector('[name="previous_tax_status"]');
+        const dueEl = document.querySelector('[name="previous_tax_due"]');
+        if (statusEl && statusEl.value === 'HAS_TAX') {
+          if (!dueEl || !dueEl.value.trim() || isNaN(parseFloat(dueEl.value))) {
+            ok = false;
+            if (showErrors && dueEl) {
+               markInvalid('previous_tax_due', 'Please enter a valid tax amount');
+               if (!firstErrorField) firstErrorField = dueEl;
+            }
+          } else {
+             if (showErrors) clearInvalid('previous_tax_due');
+          }
+        }
+      }
+
+      if (showErrors && firstErrorField) {
+        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstErrorField.focus();
+      }
+
+      return ok;
+    }
+
+    // Real-time validation
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      const name = el.getAttribute('name');
+      if (!name) return;
+
+      const eventType = el.type === 'file' ? 'change' : 'input';
+      el.addEventListener(eventType, () => {
+        validateField(el, true);
+      });
+    });
+
+    nextBtn.addEventListener('click', ()=>{ 
+      if (current<2){ 
+        const ok = requiredFilledForStep(current, true);
+        if (!ok){
+          return; // Errors already handled by requiredFilledForStep
+        }
+        current++; showStep(current);
+      }
+    });
+
+    // Tax field visibility
+    const taxStatus = document.querySelector('[name="previous_tax_status"]');
+    const taxDueContainer = document.getElementById('tax_due_container');
+    if (taxStatus) {
+      taxStatus.addEventListener('change', () => {
+        taxDueContainer.style.display = taxStatus.value === 'HAS_TAX' ? 'block' : 'none';
+      });
+    }
+
+    const regForm = document.getElementById('regForm');
+    const confirmData = document.getElementById('confirmData');
+    
+    regForm.addEventListener('submit', (e) => {
+      const ok = requiredFilledForStep(current, true);
+      const confirmed = confirmData ? confirmData.checked : true;
+      
+      if (!ok || !confirmed) {
+        e.preventDefault();
+        if (!confirmed && ok) {
+          alert('Please confirm your information by checking the checkbox before submitting.');
+          if (confirmData) {
+            confirmData.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            confirmData.focus();
+          }
+        }
+      }
+    });
+  })();
+</script>
+{% endblock %}

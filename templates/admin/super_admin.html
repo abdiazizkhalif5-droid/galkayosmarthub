@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block page_title %}Super Admin Dashboard{% endblock %}
+{% block dashboard_title %}Super Admin Dashboard{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <!-- Stat Cards Grid -->
+  <div class="dashboard-row">
+    <!-- Total Businesses -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+        <i data-lucide="building"></i>
+      </div>
+      <div class="stat-card-label">Total Businesses</div>
+      <div class="stat-card-value">{{ stats.total_businesses }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="trending-up" style="width: 14px;"></i> +12.5% vs last month
+      </div>
+    </div>
+
+    <!-- Total Managers -->
+    <a href="{% url 'admin_managers' %}" class="stat-card-new text-decoration-none">
+      <div class="stat-card-icon-box" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+        <i data-lucide="users"></i>
+      </div>
+      <div class="stat-card-label">Total Managers</div>
+      <div class="stat-card-value">{{ stats.total_managers }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="plus" style="width: 14px;"></i> +2 new this week
+      </div>
+    </a>
+
+    <!-- Total Complaints -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+        <i data-lucide="megaphone"></i>
+      </div>
+      <div class="stat-card-label">Total Complaints</div>
+      <div class="stat-card-value">{{ stats.total_complaints }}</div>
+      <div class="stat-card-footer trend-down">
+        <i data-lucide="trending-down" style="width: 14px;"></i> -4.2% resolution time
+      </div>
+    </div>
+
+    <!-- Tax Revenue -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+        <i data-lucide="banknote"></i>
+      </div>
+      <div class="stat-card-label">Tax Revenue</div>
+      <div class="stat-card-value">${{ stats.total_tax|default:"0" }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="trending-up" style="width: 14px;"></i> +8.1% collection rate
+      </div>
+    </div>
+
+    <!-- Active Users -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+        <i data-lucide="user"></i>
+      </div>
+      <div class="stat-card-label">Active Users</div>
+      <div class="stat-card-value">{{ stats.active_users }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="trending-up" style="width: 14px;"></i> +5.2% active now
+      </div>
+    </div>
+
+    <!-- Pending Approvals -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(249, 115, 22, 0.1); color: #f97316;">
+        <i data-lucide="clock"></i>
+      </div>
+      <div class="stat-card-label">Pending Approvals</div>
+      <div class="stat-card-value">{{ stats.pending_approvals|default:"0" }}</div>
+      <div class="stat-card-footer trend-down">
+        <i data-lucide="alert-circle" style="width: 14px;"></i> Action required
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid: Chart and Quick Actions -->
+  <div class="dashboard-main-grid">
+    <!-- Chart Panel -->
+    <div class="panel-white-new">
+      <div class="chart-header">
+        <h5 class="fw-bold mb-0">Business Growth & Tax collection</h5>
+        <div class="chart-toggle">
+          <button class="chart-toggle-btn active">Monthly</button>
+          <button class="chart-toggle-btn">Yearly</button>
+        </div>
+      </div>
+      <div style="height: 350px;">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="panel-white-new">
+      <h5 class="fw-bold mb-4">Quick Actions</h5>
+      <div class="quick-actions-panel">
+        <a href="{% url 'admin_managers' %}" class="btn-quick-action success">
+          <i data-lucide="users"></i> Manage All Managers
+        </a>
+        <a href="{% url 'admin_manager_new' %}" class="btn-quick-action primary">
+          <i data-lucide="user-plus"></i> Add New Manager
+        </a>
+        <a href="{% url 'admin_businesses' %}" class="btn-quick-action">
+          <i data-lucide="check-circle"></i> Approve Businesses
+        </a>
+        <a href="{% url 'admin_logs' %}" class="btn-quick-action">
+          <i data-lucide="activity"></i> View System Logs
+        </a>
+        <a href="{% url 'admin_reports' %}" class="btn-quick-action">
+          <i data-lucide="file-text"></i> Generate Reports
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business Records Section -->
+  <div class="panel-white-new mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h5 class="fw-bold mb-0">Business Records Database</h5>
+        <p class="text-muted smaller mb-0">Monitor all registered businesses across the city.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <div class="search-box-dashboard">
+          <i data-lucide="search"></i>
+          <input type="text" id="adminBusinessSearch" placeholder="Search businesses...">
+        </div>
+        <a href="{% url 'admin_businesses' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+          Manage All
+        </a>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table dashboard-table-new" id="adminBusinessTable">
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Owner Details</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Date Registered</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in all_businesses %}
+          <tr class="business-row-dashboard">
+            <td>
+              <div class="fw-bold">{{ b.business_name }}</div>
+              <div class="smaller text-muted">{{ b.registration_number }}</div>
+            </td>
+            <td>
+              <div class="fw-medium">{{ b.owner.get_full_name|default:b.owner.username }}</div>
+              <div class="smaller text-muted">{{ b.owner.email }}</div>
+            </td>
+            <td>
+              <span class="badge bg-light text-primary border border-primary px-3 rounded-pill" style="font-size: 0.7rem;">
+                {{ b.category|title }}
+              </span>
+            </td>
+            <td>
+              <div class="smaller"><i data-lucide="map-pin" style="width:12px" class="text-muted"></i> {{ b.location }}</div>
+            </td>
+            <td>
+              <span class="badge {% if b.status == 'ACTIVE' %}bg-success{% elif b.status == 'PENDING' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill px-3" style="font-size: 0.7rem;">
+                {{ b.status }}
+              </span>
+            </td>
+            <td class="smaller text-muted">
+              {{ b.created_at|date:"M d, Y" }}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">No businesses registered yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dashboard-table-new { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .dashboard-table-new thead th { background: transparent; border: none; color: #64748B; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; }
+  .business-row-dashboard { background: #F8FAFC; transition: all 0.2s; }
+  .business-row-dashboard:hover { background: #F1F5F9; transform: translateY(-1px); }
+  .business-row-dashboard td { padding: 16px; border: none; vertical-align: middle; }
+  .business-row-dashboard td:first-child { border-radius: 12px 0 0 12px; }
+  .business-row-dashboard td:last-child { border-radius: 0 12px 12px 0; }
+  
+  .search-box-dashboard { position: relative; }
+  .search-box-dashboard i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; color: #94A3B8; }
+  .search-box-dashboard input { padding-left: 34px; height: 36px; font-size: 13px; border-radius: 10px; border: 1px solid #E2E8F0; outline: none; transition: all 0.2s; }
+  .search-box-dashboard input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Search functionality
+  const searchInput = document.getElementById('adminBusinessSearch');
+  const rows = document.querySelectorAll('.business-row-dashboard');
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const term = searchInput.value.toLowerCase();
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(term) ? '' : 'none';
+      });
+    });
+  }
+
+  const ctx = document.getElementById('growthChart').getContext('2d');
+  
+  // Custom gradient for the chart
+  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, 'rgba(30, 58, 138, 0.2)');
+  gradient.addColorStop(1, 'rgba(30, 58, 138, 0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ chart_labels|safe|default:"['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']" }},
+      datasets: [{
+        label: 'Businesses',
+        data: {{ chart_values|safe|default:"[12, 15, 13, 17, 16, 19, 21]" }},
+        borderColor: '#1e3a8a',
+        borderWidth: 3,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#1e3a8a',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e293b',
+          padding: 12,
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 },
+          displayColors: false
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          ticks: { color: '#64748B', font: { size: 11 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#64748B', font: { size: 11 } }
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

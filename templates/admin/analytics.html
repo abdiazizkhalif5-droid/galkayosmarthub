@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block page_title %}System Analytics{% endblock %}
+{% block content %}
+<div class="gsh-panel mb-4">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <h2 class="title mb-1">Advanced System Analytics</h2>
+      <p class="text-muted mb-0">Deep dive into Gaalkacyo Smart Hub platform performance, growth metrics, and user behavior.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary btn-sm active">7 Days</button>
+        <button class="btn btn-outline-secondary btn-sm">30 Days</button>
+        <button class="btn btn-outline-secondary btn-sm">12 Months</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="gsh-panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="gsh-panel-title mb-0">Business Growth & Revenue Trends</div>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-link text-muted p-0" data-bs-toggle="dropdown"><i data-lucide="more-horizontal"></i></button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Export CSV</a></li>
+            <li><a class="dropdown-item" href="#">View Detailed Report</a></li>
+          </ul>
+        </div>
+      </div>
+      <div style="height: 350px;">
+        <canvas id="businessGrowthChart"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <div class="gsh-panel h-100">
+      <div class="gsh-panel-title mb-4">Complaint Categories Distribution</div>
+      <div style="height: 300px; position: relative;">
+        <canvas id="categoriesChart"></canvas>
+      </div>
+      <div class="mt-4">
+        <div class="d-flex justify-content-between mb-2 smaller">
+          <span><i data-lucide="circle" class="me-1" style="width:10px; fill: #1E3A8A; color: #1E3A8A;"></i> Infrastructure</span>
+          <span class="fw-bold">42%</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2 smaller">
+          <span><i data-lucide="circle" class="me-1" style="width:10px; fill: #3B82F6; color: #3B82F6;"></i> Sanitation</span>
+          <span class="fw-bold">28%</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2 smaller">
+          <span><i data-lucide="circle" class="me-1" style="width:10px; fill: #10B981; color: #10B981;"></i> Security</span>
+          <span class="fw-bold">18%</span>
+        </div>
+        <div class="d-flex justify-content-between smaller">
+          <span><i data-lucide="circle" class="me-1" style="width:10px; fill: #F59E0B; color: #F59E0B;"></i> Others</span>
+          <span class="fw-bold">12%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="gsh-panel">
+      <div class="gsh-panel-title mb-4">Monthly Complaints Resolution Rate</div>
+      <div style="height: 250px;">
+        <canvas id="complaintsChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="gsh-panel">
+      <div class="gsh-panel-title mb-4">Active User Engagement</div>
+      <div style="height: 250px;">
+        <canvas id="usersChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block head %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1E293B',
+        padding: 12,
+        cornerRadius: 8,
+        titleFont: { size: 14, weight: 'bold', family: "'Inter', sans-serif" },
+        bodyFont: { size: 13, family: "'Inter', sans-serif" }
+      }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#F3F4F6', drawBorder: false }, ticks: { font: { family: "'Inter', sans-serif" } } },
+      x: { grid: { display: false }, ticks: { font: { family: "'Inter', sans-serif" } } }
+    }
+  };
+
+  const ctx1 = document.getElementById('businessGrowthChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+      datasets: [
+        {
+          label: 'Businesses',
+          data: [28, 35, 42, 38, 52, 64, 75],
+          borderColor: '#1E3A8A',
+          backgroundColor: 'rgba(30, 58, 138, 0.05)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 3
+        },
+        {
+          label: 'Revenue ($k)',
+          data: [15, 18, 22, 20, 25, 32, 40],
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.05)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 3
+        }
+      ]
+    },
+    options: {
+      ...chartOptions,
+      plugins: { ...chartOptions.plugins, legend: { display: true, position: 'bottom' } }
+    }
+  });
+
+  const ctx2 = document.getElementById('complaintsChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      datasets: [
+        {
+          label: 'Resolved',
+          data: [12, 15, 18, 14, 22, 25],
+          backgroundColor: '#10B981',
+          borderRadius: 6
+        },
+        {
+          label: 'Pending',
+          data: [5, 8, 4, 10, 6, 8],
+          backgroundColor: '#F59E0B',
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      ...chartOptions,
+      scales: { ...chartOptions.scales, x: { ...chartOptions.scales.x, stacked: true }, y: { ...chartOptions.scales.y, stacked: true } }
+    }
+  });
+
+  const ctx3 = document.getElementById('usersChart').getContext('2d');
+  new Chart(ctx3, {
+    type: 'line',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Active Users',
+        data: [420, 580, 510, 690, 820, 450, 380],
+        borderColor: '#3B82F6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 3,
+        pointBackgroundColor: '#3B82F6'
+      }]
+    },
+    options: chartOptions
+  });
+
+  const ctx4 = document.getElementById('categoriesChart').getContext('2d');
+  new Chart(ctx4, {
+    type: 'doughnut',
+    data: {
+      labels: ['Infrastructure', 'Sanitation', 'Security', 'Licensing'],
+      datasets: [{
+        data: [42, 28, 18, 12],
+        backgroundColor: ['#1E3A8A', '#3B82F6', '#10B981', '#F59E0B'],
+        borderWidth: 0,
+        hoverOffset: 15
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '75%',
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}
+{% endblock %}

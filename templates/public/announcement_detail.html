@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block head %}<script>document.addEventListener('DOMContentLoaded',()=>document.body.classList.add('landing'));</script>{% endblock %}
+{% block content %}
+<header class="landing-nav">
+  <a class="landing-brand" href="/">
+     <img src="/media/Logo/logo.png" alt="Gaalkacyo" style="width: 48px; height: 48px; object-fit: contain;"> 
+     <span>Gaalkacyo Smart Hub</span>
+   </a>
+  <nav class="landing-links">
+    <a href="/">Home</a>
+    <a href="/#announcements">Announcements</a>
+    <a href="/about/">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="landing-cta">
+    <button class="btn-ghost with-icon" id="toggleTheme" title="Toggle theme"><i data-lucide="sun"></i></button>
+    <a href="/login/" class="btn-gold-outline with-icon"><i data-lucide="log-in"></i> Login</a>
+  </div>
+</header>
+
+<div class="announcement-detail-page py-5">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Announcement</li>
+      </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <article class="glass-card p-4 p-md-5">
+          <div class="mb-4">
+            <span class="badge bg-primary mb-2">{{ announcement.get_category_display }}</span>
+            <h1 class="display-4 fw-bold mb-3">{{ announcement.title }}</h1>
+            <div class="d-flex align-items-center text-muted small">
+              <span class="me-3"><i data-lucide="calendar" class="me-1" style="width:16px"></i> {{ announcement.publish_date|date:"F d, Y" }}</span>
+              <span><i data-lucide="user" class="me-1" style="width:16px"></i> By {{ announcement.author.get_full_name|default:announcement.author.username }}</span>
+            </div>
+          </div>
+
+          {% if announcement.image %}
+          <div class="announcement-hero-img mb-5">
+            <img src="{{ announcement.image.url }}" alt="{{ announcement.title }}" class="img-fluid rounded-4 shadow-sm w-100">
+          </div>
+          {% endif %}
+
+          <div class="announcement-body fs-5 lh-lg">
+            {{ announcement.content|linebreaks }}
+          </div>
+
+          <div class="mt-5 pt-4 border-top">
+            <a href="/" class="btn btn-outline-primary with-icon">
+              <i data-lucide="arrow-left"></i> Back to Homepage
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.announcement-detail-page {
+  background: var(--bg);
+  min-height: 100vh;
+}
+.announcement-hero-img img {
+  max-height: 500px;
+  object-fit: cover;
+}
+.announcement-body {
+  color: var(--text);
+}
+</style>
+{% endblock %}

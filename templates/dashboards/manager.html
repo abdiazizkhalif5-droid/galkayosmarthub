@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block page_title %}Manager Dashboard{% endblock %}
+{% block dashboard_title %}Manager Dashboard{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <!-- Stat Cards Grid -->
+  <div class="dashboard-row">
+    <!-- Total Inspected -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+        <i data-lucide="search"></i>
+      </div>
+      <div class="stat-card-label">Businesses Inspected</div>
+      <div class="stat-card-value">{{ stats.total_inspected }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="check-circle" style="width: 14px;"></i> Quality Audit
+      </div>
+    </div>
+
+    <!-- Pending Taxes -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+        <i data-lucide="clock"></i>
+      </div>
+      <div class="stat-card-label">Pending Taxes</div>
+      <div class="stat-card-value">{{ stats.pending_taxes }}</div>
+      <div class="stat-card-footer trend-down">
+        <i data-lucide="alert-circle" style="width: 14px;"></i> Collection required
+      </div>
+    </div>
+
+    <!-- Completed Payments -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+        <i data-lucide="banknote"></i>
+      </div>
+      <div class="stat-card-label">Completed Payments</div>
+      <div class="stat-card-value">{{ stats.completed_payments }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="check" style="width: 14px;"></i> Revenue Stream
+      </div>
+    </div>
+
+    <!-- Total Tax Revenue -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+        <i data-lucide="dollar-sign"></i>
+      </div>
+      <div class="stat-card-label">Total Revenue</div>
+      <div class="stat-card-value">${{ stats.total_tax|default:"0" }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="trending-up" style="width: 14px;"></i> Total Collection
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid: Chart and Quick Actions -->
+  <div class="dashboard-main-grid">
+    <!-- Chart Panel -->
+    <div class="panel-white-new">
+      <div class="chart-header">
+        <h5 class="fw-bold mb-0">Business Registration Trends</h5>
+        <div class="chart-toggle">
+          <button class="chart-toggle-btn active">Monthly</button>
+          <button class="chart-toggle-btn">Yearly</button>
+        </div>
+      </div>
+      <div style="height: 350px;">
+        <canvas id="managerGrowthChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="panel-white-new">
+      <h5 class="fw-bold mb-4">Quick Actions</h5>
+      <div class="quick-actions-panel">
+        <a href="{% url 'manager_business_register' %}" class="btn-quick-action primary">
+          <i data-lucide="plus-circle"></i> Register New Business
+        </a>
+        <a href="{% url 'manager_businesses_records' %}" class="btn-quick-action">
+          <i data-lucide="database"></i> View All Records
+        </a>
+        <a href="{% url 'manager_tax_pending' %}" class="btn-quick-action">
+          <i data-lucide="clock"></i> Manage Pending Taxes
+        </a>
+      </div>
+      
+      {% if inspection_reminders %}
+      <h6 class="fw-bold mt-4 mb-3 text-danger d-flex align-items-center gap-2">
+        <i data-lucide="alert-circle" style="width: 18px;"></i>
+        Inspection Reminders
+      </h6>
+      <div class="list-group list-group-flush small">
+        {% for r in inspection_reminders %}
+        <a href="{% url 'manager_business_inspect' r.business.pk %}" class="list-group-item list-group-item-action border-0 px-0 py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold">{{ r.business.business_name }}</div>
+              <div class="text-muted smaller">Due: {{ r.next_inspection_date|date:"M d, Y" }}</div>
+            </div>
+            <i data-lucide="chevron-right" style="width: 14px;" class="text-muted"></i>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const ctx = document.getElementById('managerGrowthChart').getContext('2d');
+  
+  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+  gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ labels|safe|default:"['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']" }},
+      datasets: [{
+        label: 'Registrations',
+        data: {{ data|safe|default:"[5, 12, 8, 15, 20, 18]" }},
+        borderColor: '#3b82f6',
+        borderWidth: 3,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#3b82f6',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e293b',
+          padding: 12,
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 },
+          displayColors: false
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          ticks: { color: '#64748B', font: { size: 11 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#64748B', font: { size: 11 } }
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

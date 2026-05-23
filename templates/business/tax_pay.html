@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Confirm Tax Payment{% endblock %}
+{% block page_title_header %}Confirm Tax Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="gsh-panel shadow-sm border-0">
+            <div class="gsh-panel-header bg-white border-bottom p-4 text-center">
+                <div class="bg-primary bg-opacity-10 p-3 rounded-circle d-inline-block text-primary mb-3">
+                    <i data-lucide="credit-card" style="width: 32px; height: 32px;"></i>
+                </div>
+                <h5 class="fw-bold mb-1">Confirm Payment for Grade {{ tax.grade.name }}</h5>
+                <p class="text-muted small mb-0">Tax Amount: <span class="fw-bold text-dark">${{ tax.amount }}</span></p>
+            </div>
+            
+            <div class="gsh-panel-body p-4">
+                <div class="alert alert-info border-0 shadow-sm mb-4">
+                    <div class="d-flex gap-2">
+                        <i data-lucide="info" style="width: 20px;"></i>
+                        <p class="small mb-0">Please upload your proof of payment (screenshot or receipt) and enter the transaction ID provided by your bank or EVC Plus.</p>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" class="gsh-form" onsubmit="return validateAmount();">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Base Amount ($)</label>
+                        <input type="text" class="form-control" value="${{ tax.amount }}" readonly>
+                        <input type="hidden" id="base_amount" value="{{ tax.amount }}">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Amount to Pay ($)</label>
+                        {{ form.amount_paid }}
+                        <div id="amount_error" class="text-danger small mt-1 d-none"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Payment Period</label>
+                        {{ form.payment_period }}
+                        <div class="form-text">6 Months = Base Amount | 1 Year = Double the Base Amount</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Transaction ID / Reference</label>
+                        {{ form.transaction_id }}
+                        {% if form.transaction_id.errors %}
+                            <div class="text-danger small mt-1">{{ form.transaction_id.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Upload Proof of Payment</label>
+                        {{ form.proof_image }}
+                        <div class="form-text">Accepted formats: JPG, PNG, PDF (Max 5MB)</div>
+                        {% if form.proof_image.errors %}
+                            <div class="text-danger small mt-1">{{ form.proof_image.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-5">
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                            <i data-lucide="send" style="width: 18px;"></i>
+                            Submit Payment Confirmation
+                        </button>
+                        <a href="{% url 'business_tax_status' %}" class="btn btn-light w-100 mt-2 py-2 rounded-3">Go Back</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const baseAmountInput = document.getElementById('base_amount');
+    const amountPaidInput = document.getElementById('amount_paid_input');
+    const periodSelect = document.getElementById('payment_period_select');
+
+    function updateAmount() {
+        const baseAmount = parseFloat(baseAmountInput.value) || 0;
+        const selectedPeriod = periodSelect.value;
+
+        let finalAmount = baseAmount;
+        if (selectedPeriod === '1_YEAR') {
+            finalAmount = baseAmount * 2;
+        }
+
+        amountPaidInput.value = finalAmount.toFixed(2);
+    }
+
+    if (periodSelect) {
+        periodSelect.addEventListener('change', updateAmount);
+    }
+
+    updateAmount();
+});
+
+function validateAmount() {
+    const baseAmount = parseFloat(document.getElementById('base_amount').value) || 0;
+    const amountPaid = parseFloat(document.getElementById('amount_paid_input').value) || 0;
+    const period = document.getElementById('payment_period_select').value;
+    const errorDiv = document.getElementById('amount_error');
+
+    const expectedAmount = period === '1_YEAR' ? baseAmount * 2 : baseAmount;
+
+    if (Math.abs(amountPaid - expectedAmount) > 0.01) {
+        errorDiv.textContent = 'Amount does not match the selected payment period. Please recalculate.';
+        errorDiv.classList.remove('d-none');
+        return false;
+    }
+
+    errorDiv.classList.add('d-none');
+    return true;
+}
+</script>
+{% endblock %}

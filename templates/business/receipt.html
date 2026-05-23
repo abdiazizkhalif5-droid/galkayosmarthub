@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block page_title %}Tax Receipt{% endblock %}
+{% block page_title_header %}Tax Payment Confirmation Receipt{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'business_receipt' payment.pk %}?download=1" class="btn btn-primary shadow-sm">
+    <i data-lucide="download" class="me-2" style="width:18px"></i> Download PDF
+</a>
+<button class="btn btn-outline-secondary shadow-sm" onclick="window.print()">
+    <i data-lucide="printer" class="me-2" style="width:18px"></i> Print Receipt
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="receipt-container bg-white rounded-4 p-5 shadow-sm border border-light">
+                <div class="text-center mb-5">
+                    <img src="/media/Logo/logo.png" alt="Gaalkacyo Smart Hub" style="height: 60px;" class="mb-3">
+                    <h2 class="fw-bold text-dark mb-2">Gaalkacyo Smart Hub</h2>
+                    <h4 class="fw-bold text-primary mb-4">Tax Payment Confirmation Receipt</h4>
+                    <div class="border-top border-bottom border-2 border-primary py-3">
+                        <p class="mb-0 text-muted small">OFFICIAL DOCUMENT</p>
+                    </div>
+                </div>
+
+                <div class="row mb-5">
+                    <div class="col-12">
+                        <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">Business Owner Information</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Full Name</p>
+                                <p class="fw-medium">{{ payment.tax.business.owner.first_name }} {{ payment.tax.business.owner.last_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Business Name</p>
+                                <p class="fw-medium">{{ payment.tax.business.business_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Business ID</p>
+                                <p class="fw-medium">{{ payment.tax.business.registration_number }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Phone Number</p>
+                                <p class="fw-medium">{{ payment.tax.business.owner.phone|default:payment.tax.business.owner_phone|default:"-" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-5">
+                    <div class="col-12">
+                        <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">Tax Payment Details</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Tax Grade</p>
+                                <p class="fw-medium">Grade {{ payment.tax.grade.name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Amount Paid</p>
+                                <p class="fw-medium text-success">${{ payment.amount_paid }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Payment Duration</p>
+                                <p class="fw-medium">{{ payment.tax.get_payment_deadline_display }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Payment Method</p>
+                                <p class="fw-medium">Golis Sahal</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Receipt Number</p>
+                                <p class="fw-medium">{{ payment.receipt_number }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Payment Date</p>
+                                <p class="fw-medium">{{ payment.payment_date|date:"M d, Y" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Due Date</p>
+                                <p class="fw-medium">{{ payment.tax.due_date|date:"M d, Y" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Payment Status</p>
+                                <span class="badge bg-success rounded-pill px-3 py-2">PAID</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if payment.approved_by %}
+                <div class="row mb-5">
+                    <div class="col-12">
+                        <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">Manager Approval</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Approved By</p>
+                                <p class="fw-medium">{{ payment.approved_by.first_name }} {{ payment.approved_by.last_name }}</p>
+                            </div>
+                            {% if payment.approval_date %}
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Approval Date</p>
+                                <p class="fw-medium">{{ payment.approval_date|date:"M d, Y" }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="row mt-5">
+                            <div class="col-md-6">
+                                <div class="border-top border-dark pt-3 mt-5">
+                                    <p class="text-center text-muted small">Digital Signature</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="border-top border-dark pt-3 mt-5">
+                                    <p class="text-center text-muted small">Official Stamp</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="text-center mt-5 pt-4 border-top">
+                    <p class="text-muted small mb-0">This is an official document issued by Gaalkacyo Smart Hub</p>
+                    <p class="text-muted small">Generated on {% now "M d, Y H:i" %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .receipt-container {
+        background: #ffffff;
+    }
+
+    @media print {
+        .receipt-container {
+            box-shadow: none !important;
+            border: none !important;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .gsh-sidebar,
+        .gsh-header,
+        .page-header,
+        #page-actions,
+        .nav,
+        .btn-group {
+            display: none !important;
+        }
+
+        .gsh-main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            padding: 0 !important;
+        }
+    }
+</style>
+{% endblock %}

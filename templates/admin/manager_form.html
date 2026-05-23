@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="gsh-panel">
+      <h2 class="title mb-4 text-center">{{ title }}</h2>
+      <form method="post">
+        {% csrf_token %}
+        
+        <!-- Print Header (Visible only in Print) -->
+        <div class="print-header">
+          <h1>Gaalkacyo Smart Hub</h1>
+          <h3>{{ title }}</h3>
+          <p>Date: {{ now|date:"F d, Y" }} | Record ID: {% if form.instance.pk %}{{ form.instance.pk }}{% else %}NEW-USER{% endif %}</p>
+        </div>
+        <div class="row g-3">
+          {% for field in form %}
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.name == 'phone' %}
+              <div class="phone-wrapper">
+                <span class="country-code">+252</span>
+                <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" class="phone-field" placeholder="9XXXXXXXX" maxlength="9" required value="{{ field.value|default:'' }}">
+              </div>
+              <div class="phone-error">Enter a valid Somali phone number (8–9 digits)</div>
+            {% else %}
+              {{ field }}
+            {% endif %}
+            {% if field.errors %}
+            <div class="invalid-feedback d-block">
+              {{ field.errors|striptags }}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'admin_managers' %}" class="btn btn-outline-secondary">Cancel</a>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-dark" id="printBtn" {% if not form.instance.pk %}disabled{% endif %} onclick="window.print()">
+              <i data-lucide="printer" class="me-2" style="width:18px"></i>Print
+            </button>
+            <button type="submit" class="btn btn-primary">Save Manager</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: #fff;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--blue-accent);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  }
+  label {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--text-main);
+  }
+  .btn-primary {
+    background: var(--blue-deep);
+    border: none;
+    border-radius: 12px;
+    padding: 10px 24px;
+    font-weight: 600;
+  }
+  .btn-outline-secondary {
+    border-radius: 12px;
+    padding: 10px 24px;
+  }
+  input[type="checkbox"] {
+    width: auto;
+    margin-right: 0.5rem;
+  }
+</style>
+{% endblock %}

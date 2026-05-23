@@ -1,0 +1,494 @@
+{% extends "base.html" %}
+{% block page_title %}Business Records{% endblock %}
+
+{% block head %}
+<style>
+  :root {
+    --admin-primary: #4A90E2;
+    --admin-bg: #F5F7FA;
+    --admin-border: #E2E8F0;
+  }
+
+  .records-container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border: 1px solid var(--admin-border);
+    overflow: hidden;
+  }
+
+  .records-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--admin-border);
+    background: #F8FAFC;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .search-box {
+    position: relative;
+    max-width: 400px;
+    width: 100%;
+  }
+
+  .search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+  }
+
+  .search-box input {
+    padding-left: 40px;
+    border-radius: 10px;
+  }
+
+  .gsh-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .gsh-table th {
+    background: #F8FAFC;
+    padding: 16px 24px;
+    font-weight: 700;
+    color: #475569;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--admin-border);
+  }
+
+  .gsh-table td {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--admin-border);
+    vertical-align: middle;
+    color: #334155;
+    font-size: 0.95rem;
+  }
+
+  .business-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #F1F5F9;
+  }
+
+  .badge-category {
+    background: #E0F2FE;
+    color: #0369A1;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .action-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.2s;
+    border: 1px solid var(--admin-border);
+    background: white;
+    color: #64748B;
+  }
+
+  .action-btn:hover {
+    background: #F1F5F9;
+    color: var(--admin-primary);
+    border-color: var(--admin-primary);
+  }
+
+  .action-btn.delete:hover {
+    color: #EF4444;
+    border-color: #EF4444;
+    background: #FEF2F2;
+  }
+
+  .pagination-container {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F8FAFC;
+    border-top: 1px solid var(--admin-border);
+  }
+
+  @media print {
+    .gsh-sidebar, .gsh-topbar, .records-header, .action-btn, .pagination-container {
+      display: none !important;
+    }
+    .records-container { border: none !important; box-shadow: none !important; }
+    .gsh-table th, .gsh-table td { border: 1px solid #000 !important; }
+    body { background: white !important; }
+  }
+</style>
+{% endblock %}
+
+{% block page_title_header %}Business Records Database{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2">
+  <button class="btn btn-outline-secondary" onclick="window.print()">
+    <i data-lucide="printer" class="me-2" style="width:18px"></i> Print Records
+  </button>
+  <a href="{% url 'manager_business_register' %}" class="btn btn-primary">
+    <i data-lucide="plus" class="me-2" style="width:18px"></i> New Registration
+  </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="records-container">
+  <div class="records-header">
+    <div class="search-box">
+      <i data-lucide="search" style="width:18px"></i>
+      <input type="text" id="recordSearch" class="form-control" placeholder="Search by name, owner, phone or category...">
+    </div>
+    <div class="d-flex gap-3 align-items-center">
+      <select class="form-select form-select-sm" id="categoryFilter" style="width: 150px;">
+        <option value="">All Categories</option>
+        <option value="retail">Retail</option>
+        <option value="restaurant">Restaurant</option>
+        <option value="service">Services</option>
+      </select>
+      <div class="text-muted smaller">Total: <strong>{{ businesses|length }}</strong> Records</div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="gsh-table" id="businessTable">
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>Owner Details</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Tax Status</th>
+          <th>Credentials</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in businesses %}
+        <tr class="business-row animate-row" data-category="{{ b.category|lower }}">
+          <td>
+            <div class="d-flex align-items-center gap-3">
+              {% if b.photo %}
+                <img src="{{ b.photo.url }}" class="business-thumb" alt="Business">
+              {% else %}
+                <div class="business-thumb d-flex align-items-center justify-content-center bg-light">
+                  <i data-lucide="image" class="text-muted" style="width:16px"></i>
+                </div>
+              {% endif %}
+              <div>
+                <div class="fw-bold">{{ b.business_name }}</div>
+                <div class="smaller text-muted">{{ b.registration_number }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="fw-bold">{{ b.owner.get_full_name|default:b.owner.username }}</div>
+            <div class="smaller text-muted"><i data-lucide="phone" style="width:12px"></i> {{ b.owner_phone|default:b.owner.phone }}</div>
+            <div class="smaller text-muted"><i data-lucide="mail" style="width:12px"></i> {{ b.owner.email }}</div>
+          </td>
+          <td>
+            <span class="badge-category">{{ b.category|title }}</span>
+          </td>
+          <td>
+            <div class="smaller"><i data-lucide="map-pin" style="width:12px" class="text-muted"></i> {{ b.location }}</div>
+          </td>
+          <td>
+            {% if b.previous_tax_status == 'HAS_TAX' %}
+              <span class="text-danger fw-bold smaller">Pending: ${{ b.previous_tax_due }}</span>
+            {% else %}
+              <span class="text-success fw-bold smaller">No Arrears</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="smaller text-muted">User: {{ b.owner.username }}</div>
+            <div class="smaller text-muted">Pass: <span class="fw-bold">********</span></div>
+          </td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{% url 'manager_business_inspect' b.pk %}" class="action-btn text-primary border-primary" title="Inspect & Grade">
+                <i data-lucide="search" style="width:16px"></i>
+              </a>
+              <button class="action-btn" title="Reset Password" onclick="openResetModal('{{ b.owner.id }}', '{{ b.business_name|escapejs }}')">
+                <i data-lucide="key" style="width:16px"></i>
+              </button>
+              <a href="{% url 'manager_business_edit' b.pk %}" class="action-btn" title="Edit Record"><i data-lucide="edit-3" style="width:16px"></i></a>
+              <form action="{% url 'manager_business_delete' b.pk %}" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this business record?')">
+                {% csrf_token %}
+                <button type="submit" class="action-btn delete" title="Delete"><i data-lucide="trash-2" style="width:16px"></i></button>
+              </form>
+              <a href="#" class="action-btn" title="Print License" onclick="window.print()"><i data-lucide="printer" style="width:16px"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i data-lucide="database-zap" class="mb-2" style="width:40px; height:40px;"></i>
+            <p>No business records found matching your criteria.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-container">
+    <div class="smaller text-muted">Showing 1 to {{ businesses|length }} of {{ businesses|length }} entries</div>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+        <li class="page-item"><a class="page-link" href="#">Next</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div id="resetPasswordModal" class="gsh-modal-overlay" style="display: none;">
+    <div class="gsh-modal-content animate-row">
+        <div class="gsh-modal-header">
+            <div>
+                <h5 class="mb-0"><i data-lucide="key" class="me-2"></i>Change Password</h5>
+                <small class="text-muted">Reset password for <span id="resetBusinessName" class="fw-bold text-primary"></span></small>
+            </div>
+            <button class="btn-close-modal" onclick="closeResetModal()">&times;</button>
+        </div>
+        <div class="gsh-modal-body">
+            <form id="resetPasswordForm">
+                {% csrf_token %}
+                <input type="hidden" name="user_id" id="resetUserId">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i data-lucide="shield-plus" style="width:16px"></i></span>
+                        <input type="password" name="new_password" id="new_password" class="form-control border-start-0" required minlength="8" placeholder="At least 8 characters">
+                    </div>
+                    <div id="passwordLenError" class="text-danger smaller mt-1 d-none">Password must be at least 8 characters</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold">Confirm New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i data-lucide="check-circle" style="width:16px"></i></span>
+                        <input type="password" name="confirm_password" id="confirm_password" class="form-control border-start-0" required placeholder="Repeat new password">
+                    </div>
+                    <div id="passwordMatchError" class="text-danger smaller mt-1 d-none">Passwords do not match</div>
+                </div>
+                
+                <div id="resetStatusMessage" class="alert small py-2 d-none"></div>
+                
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-reset-submit" id="submitResetBtn" disabled>Submit Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gsh-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .gsh-modal-content {
+        background: white;
+        width: 100%;
+        max-width: 400px;
+        border-radius: 16px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .gsh-modal-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8fafc;
+    }
+
+    .gsh-modal-body {
+        padding: 24px;
+    }
+
+    .btn-close-modal {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #94a3b8;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .btn-reset-submit {
+        background: linear-gradient(135deg, #4A90E2 0%, #00CFE8 100%);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .btn-reset-submit:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+    }
+
+    .btn-reset-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .animate-row {
+        animation: modalSlideUp 0.3s ease-out;
+    }
+
+    @keyframes modalSlideUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('recordSearch');
+  const categoryFilter = document.getElementById('categoryFilter');
+  const rows = document.querySelectorAll('.business-row');
+
+  function filterRecords() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const selectedCat = categoryFilter.value.toLowerCase();
+
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      const cat = row.dataset.category;
+      
+      const matchesSearch = text.includes(searchTerm);
+      const matchesCat = !selectedCat || cat === selectedCat;
+
+      if (matchesSearch && matchesCat) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  searchInput.addEventListener('input', filterRecords);
+  categoryFilter.addEventListener('change', filterRecords);
+});
+
+function openResetModal(userId, businessName) {
+    document.getElementById('resetUserId').value = userId;
+    document.getElementById('resetBusinessName').textContent = businessName;
+    document.getElementById('resetPasswordModal').style.display = 'flex';
+    document.getElementById('resetPasswordForm').reset();
+    document.getElementById('resetStatusMessage').classList.add('d-none');
+    validateForm();
+    lucide.createIcons();
+}
+
+function closeResetModal() {
+    document.getElementById('resetPasswordModal').style.display = 'none';
+}
+
+function validateForm() {
+    const newPass = document.getElementById('new_password').value;
+    const confirmPass = document.getElementById('confirm_password').value;
+    const submitBtn = document.getElementById('submitResetBtn');
+    const lenError = document.getElementById('passwordLenError');
+    const matchError = document.getElementById('passwordMatchError');
+
+    const isLenValid = newPass.length >= 8;
+    const isMatchValid = newPass === confirmPass && newPass.length > 0;
+
+    if (newPass.length > 0) {
+        isLenValid ? lenError.classList.add('d-none') : lenError.classList.remove('d-none');
+    } else {
+        lenError.classList.add('d-none');
+    }
+
+    if (confirmPass.length > 0) {
+        isMatchValid ? matchError.classList.add('d-none') : matchError.classList.remove('d-none');
+    } else {
+        matchError.classList.add('d-none');
+    }
+
+    submitBtn.disabled = !(isLenValid && isMatchValid);
+}
+
+document.getElementById('new_password').addEventListener('input', validateForm);
+document.getElementById('confirm_password').addEventListener('input', validateForm);
+
+document.getElementById('resetPasswordForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitResetBtn');
+    const statusMsg = document.getElementById('resetStatusMessage');
+    
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Resetting...';
+
+    const formData = new FormData(this);
+    fetch('{% url "manager_password_reset" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            statusMsg.className = 'alert alert-success small py-2';
+            statusMsg.textContent = data.message;
+            statusMsg.classList.remove('d-none');
+            setTimeout(() => {
+                closeResetModal();
+                window.location.reload();
+            }, 1500);
+        } else {
+            statusMsg.className = 'alert alert-danger small py-2';
+            statusMsg.textContent = data.message;
+            statusMsg.classList.remove('d-none');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Reset';
+        }
+    })
+    .catch(error => {
+        statusMsg.className = 'alert alert-danger small py-2';
+        statusMsg.textContent = 'An error occurred. Please try again.';
+        statusMsg.classList.remove('d-none');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Reset';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block page_title %}{% if is_manager %}Manage Complaints{% else %}Complaints Management{% endif %}{% endblock %}
+{% block content %}
+<div class="gsh-panel">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center mb-4 gap-3">
+    <h2 class="title mb-0">{% if is_manager %}Complaints Triage{% else %}System Complaints{% endif %}</h2>
+    <div class="badge bg-primary rounded-pill">{{ complaints.count }} Total</div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <div class="input-group input-group-sm" style="max-width: 300px;">
+      <span class="input-group-text bg-light border-0">
+        <i data-lucide="search" style="width: 16px; height: 16px;"></i>
+      </span>
+      <input type="text" id="searchInput" class="form-control border-0" placeholder="Search complaints..." 
+             value="{{ search }}" onchange="updateFilters()">
+    </div>
+    
+    <select id="statusFilter" class="form-select form-select-sm" style="width: auto;" onchange="updateFilters()">
+      <option value="">All Status</option>
+      {% for key, label in statuses %}
+      <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    
+    <select id="categoryFilter" class="form-select form-select-sm" style="width: auto;" onchange="updateFilters()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    
+    <select id="sortBy" class="form-select form-select-sm" style="width: auto;" onchange="updateFilters()">
+      <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Latest First</option>
+      <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
+      <option value="status" {% if sort_by == 'status' %}selected{% endif %}>By Status</option>
+    </select>
+  </div>
+
+  <div class="row g-4">
+    {% for c in complaints %}
+    <div class="col-lg-6 col-xl-4">
+      <div class="complaint-card bg-white rounded-4 p-4 border shadow-sm hover:shadow-md transition-all">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <span class="fw-bold text-primary">{{ c.ticket_number }}</span>
+            <div class="text-muted small mt-1">{{ c.created_at|date:"M d, Y H:i" }}</div>
+          </div>
+          {% if c.status == 'PENDING' %}
+            <span class="badge bg-warning-subtle text-warning px-3 py-1">Pending</span>
+          {% elif c.status == 'IN_PROGRESS' %}
+            <span class="badge bg-primary-subtle text-primary px-3 py-1">In Progress</span>
+          {% elif c.status == 'RESOLVED' %}
+            <span class="badge bg-success-subtle text-success px-3 py-1">Resolved</span>
+          {% elif c.status == 'REJECTED' %}
+            <span class="badge bg-danger-subtle text-danger px-3 py-1">Rejected</span>
+          {% elif c.status == 'CLOSED' %}
+            <span class="badge bg-secondary-subtle text-secondary px-3 py-1">Closed</span>
+          {% else %}
+            <span class="badge bg-secondary-subtle text-secondary px-3 py-1">{{ c.status }}</span>
+          {% endif %}
+        </div>
+        
+        <h6 class="fw-bold mb-2">{{ c.title|default:"No Title" }}</h6>
+        <p class="text-muted small mb-3" style="line-height: 1.5;">{{ c.description|truncatechars:100 }}</p>
+        
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge bg-light text-dark px-2 py-1">{{ c.category }}</span>
+          {% if c.district %}
+          <span class="badge bg-light text-dark px-2 py-1"><i data-lucide="map-pin" style="width: 12px; height: 12px;"></i> {{ c.district }}</span>
+          {% endif %}
+        </div>
+        
+        {% if c.image or c.additional_images.all %}
+        <div class="mb-3">
+          <div class="row g-2">
+            {% if c.image %}
+            <div class="col-6">
+              <img src="{{ c.image.url }}" class="img-fluid rounded-3 complaint-image cursor-pointer" 
+                   style="height: 120px; object-fit: cover;" 
+                   onclick="openImageModal('{{ c.image.url }}')">
+            </div>
+            {% endif %}
+            {% for img in c.additional_images.all %}
+            <div class="col-6">
+              <img src="{{ img.image.url }}" class="img-fluid rounded-2 complaint-image cursor-pointer" 
+                   style="height: 120px; object-fit: cover;" 
+                   onclick="openImageModal('{{ img.image.url }}')">
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-light border flex-1" data-bs-toggle="modal" data-bs-target="#modal-{{ c.id }}">
+            <i data-lucide="eye" style="width: 14px;"></i> View Details
+          </button>
+          <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('{{ c.id }}', '{{ c.ticket_number }}')">
+            <i data-lucide="trash-2" style="width: 14px;"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Complaint Detail Modal -->
+    <div class="modal fade" id="modal-{{ c.id }}" tabindex="-1">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+          <div class="modal-header border-0 p-4 pb-0">
+            <div class="d-flex align-items-center gap-3">
+              <h5 class="modal-title fw-bold">Complaint #{{ c.ticket_number }}</h5>
+              {% if c.status == 'PENDING' %}
+                <span class="badge bg-warning-subtle text-warning px-3 py-1">Pending</span>
+              {% elif c.status == 'IN_PROGRESS' %}
+                <span class="badge bg-primary-subtle text-primary px-3 py-1">In Progress</span>
+              {% elif c.status == 'RESOLVED' %}
+                <span class="badge bg-success-subtle text-success px-3 py-1">Resolved</span>
+              {% elif c.status == 'REJECTED' %}
+                <span class="badge bg-danger-subtle text-danger px-3 py-1">Rejected</span>
+              {% elif c.status == 'CLOSED' %}
+                <span class="badge bg-secondary-subtle text-secondary px-3 py-1">Closed</span>
+              {% endif %}
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <div class="mb-4">
+                  <label class="text-muted small text-uppercase fw-bold d-block mb-1">Title</label>
+                  <h5 class="fw-bold">{{ c.title|default:"No Title" }}</h5>
+                </div>
+                <div class="mb-4">
+                  <label class="text-muted small text-uppercase fw-bold d-block mb-1">Description</label>
+                  <p class="text-dark" style="line-height: 1.8;">{{ c.description }}</p>
+                </div>
+                <div class="row g-3 mb-4">
+                  <div class="col-6">
+                    <label class="text-muted small text-uppercase fw-bold d-block mb-1">Category</label>
+                    <span class="badge bg-light text-dark px-3 py-1">{{ c.category }}</span>
+                  </div>
+                  <div class="col-6">
+                    <label class="text-muted small text-uppercase fw-bold d-block mb-1">District</label>
+                    <span>{{ c.district|default:"-" }}</span>
+                  </div>
+                  <div class="col-12">
+                    <label class="text-muted small text-uppercase fw-bold d-block mb-1">Location</label>
+                    <span class="text-primary"><i data-lucide="map-pin" style="width:14px" class="me-1"></i> {{ c.location|default:"-" }}</span>
+                  </div>
+                  {% if c.citizen %}
+                  <div class="col-6">
+                    <label class="text-muted small text-uppercase fw-bold d-block mb-1">Reporter</label>
+                    <span>{{ c.citizen.get_full_name|default:c.citizen.username }}</span>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <label class="text-muted small text-uppercase fw-bold d-block mb-2">Attached Images</label>
+                <div class="row g-2">
+                  {% if c.image %}
+                  <div class="col-12 mb-2">
+                    <img src="{{ c.image.url }}" class="img-fluid rounded-3 border complaint-image cursor-pointer" 
+                         style="width: 100%; height: 250px; object-fit: cover;"
+                         onclick="openImageModal('{{ c.image.url }}')">
+                  </div>
+                  {% endif %}
+                  {% for img in c.additional_images.all %}
+                  <div class="col-6">
+                    <img src="{{ img.image.url }}" class="img-fluid rounded-2 border complaint-image cursor-pointer" 
+                         style="width: 100%; height: 120px; object-fit: cover;"
+                         onclick="openImageModal('{{ img.image.url }}')">
+                  </div>
+                  {% empty %}
+                    {% if not c.image %}
+                    <div class="col-12 text-center py-5 bg-light rounded-3">
+                      <i data-lucide="image-off" class="text-muted mb-2" style="width: 40px; height: 40px;"></i>
+                      <p class="text-muted mb-0">No images provided</p>
+                    </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 p-4 bg-light rounded-bottom-4">
+            <div class="d-flex flex-wrap gap-2 w-100 align-items-center">
+              {% if is_manager %}
+              <form action="{% url 'admin_complaint_status' c.pk %}" method="POST" class="d-flex gap-2 align-items-center">
+                {% csrf_token %}
+                <label class="fw-bold mb-0">Update Status:</label>
+                <select name="status" class="form-select" style="width: auto;">
+                  <option value="PENDING" {% if c.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                  <option value="IN_PROGRESS" {% if c.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                  <option value="RESOLVED" {% if c.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                  <option value="REJECTED" {% if c.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                </select>
+                <button type="submit" class="btn btn-primary px-4">Save</button>
+              </form>
+              {% else %}
+              <div class="d-flex gap-2">
+                <a href="{% url 'admin_complaint_assign' c.pk %}" class="btn btn-outline-primary">
+                  <i data-lucide="user-plus" style="width:14px"></i> Assign
+                </a>
+                <form action="{% url 'admin_complaint_status' c.pk %}" method="POST" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <select name="status" class="form-select form-select-sm" style="width: auto;">
+                    <option value="PENDING" {% if c.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="IN_PROGRESS" {% if c.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                    <option value="RESOLVED" {% if c.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                    <option value="REJECTED" {% if c.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                    <option value="CLOSED" {% if c.status == 'CLOSED' %}selected{% endif %}>Closed</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-primary">
+                    <i data-lucide="check" style="width:10px"></i>
+                  </button>
+                </form>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="text-center py-5">
+        <i data-lucide="megaphone" class="text-muted mb-2" style="width: 64px; height: 64px;"></i>
+        <h5 class="text-muted mb-1">No complaints found</h5>
+        <p class="text-muted small">There are no complaints matching your filters</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="modal-body p-0">
+        <button type="button" class="btn-close btn-close-white position-absolute top-3 end-3 z-3" data-bs-dismiss="modal"></button>
+        <img id="previewImage" src="" class="img-fluid w-100 rounded-4">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+      <div class="modal-header border-0 p-4 pb-0">
+        <h5 class="modal-title fw-bold">Confirm Deletion</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="mb-0">Are you sure you want to delete this complaint? This action cannot be undone.</p>
+        <p class="text-muted small mt-2" id="deleteTicketNumber"></p>
+      </div>
+      <div class="modal-footer border-0 p-4 pt-0">
+        <form id="deleteForm" method="POST">
+          {% csrf_token %}
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block head %}
+<style>
+  .complaint-card {
+    transition: all 0.3s ease;
+  }
+  .complaint-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08) !important;
+  }
+  .complaint-image {
+    transition: all 0.3s ease;
+  }
+  .complaint-image:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+</style>
+<script>
+function updateFilters() {
+  const search = document.getElementById('searchInput').value;
+  const status = document.getElementById('statusFilter').value;
+  const category = document.getElementById('categoryFilter').value;
+  const sort = document.getElementById('sortBy').value;
+  
+  const params = new URLSearchParams();
+  if (search) params.set('search', search);
+  if (status) params.set('status', status);
+  if (category) params.set('category', category);
+  if (sort) params.set('sort', sort);
+  
+  window.location.search = params.toString();
+}
+
+function openImageModal(imageUrl) {
+  const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+  document.getElementById('previewImage').src = imageUrl;
+  modal.show();
+}
+
+function confirmDelete(complaintId, ticketNumber) {
+  const deleteForm = document.getElementById('deleteForm');
+  deleteForm.action = "{% url 'admin_complaint_delete' 0 %}".replace('0', complaintId);
+  document.getElementById('deleteTicketNumber').textContent = `Complaint #${ticketNumber}`;
+  const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+  modal.show();
+}
+</script>
+{% endblock %}

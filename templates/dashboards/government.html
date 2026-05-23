@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block page_title %}Super Admin Dashboard{% endblock %}
+{% block content %}
+<!-- Professional Stats Cards -->
+<div class="gsh-cards-grid">
+  <div class="gsh-stat-card">
+    <div class="gsh-stat-icon" style="background: #EFF6FF; color: #2563EB;">
+      <i data-lucide="building-2"></i>
+    </div>
+    <div class="gsh-stat-info">
+      <h3>Total Businesses</h3>
+      <div class="gsh-stat-value">{{ stats.total_businesses }}</div>
+      <div class="gsh-growth growth-up">
+        <i data-lucide="trending-up" style="width:14px"></i> +12.5% vs last month
+      </div>
+    </div>
+  </div>
+
+  <div class="gsh-stat-card">
+    <div class="gsh-stat-icon" style="background: #F0FDF4; color: #16A34A;">
+      <i data-lucide="users"></i>
+    </div>
+    <div class="gsh-stat-info">
+      <h3>Total Managers</h3>
+      <div class="gsh-stat-value">{{ stats.total_managers }}</div>
+      <div class="gsh-growth growth-up">
+        <i data-lucide="trending-up" style="width:14px"></i> +2 new this week
+      </div>
+    </div>
+  </div>
+
+  <div class="gsh-stat-card">
+    <div class="gsh-stat-icon" style="background: #FFFBEB; color: #D97706;">
+      <i data-lucide="megaphone"></i>
+    </div>
+    <div class="gsh-stat-info">
+      <h3>Total Complaints</h3>
+      <div class="gsh-stat-value">{{ stats.total_complaints }}</div>
+      <div class="gsh-growth growth-down">
+        <i data-lucide="trending-down" style="width:14px"></i> -4.2% resolution time
+      </div>
+    </div>
+  </div>
+
+  <div class="gsh-stat-card">
+    <div class="gsh-stat-icon" style="background: #FEF2F2; color: #DC2626;">
+      <i data-lucide="banknote"></i>
+    </div>
+    <div class="gsh-stat-info">
+      <h3>Tax Revenue</h3>
+      <div class="gsh-stat-value">${{ stats.total_tax|default:"0" }}</div>
+      <div class="gsh-growth growth-up">
+        <i data-lucide="trending-up" style="width:14px"></i> +8.1% collection rate
+      </div>
+    </div>
+  </div>
+
+  <div class="gsh-stat-card">
+    <div class="gsh-stat-icon" style="background: #F5F3FF; color: #7C3AED;">
+      <i data-lucide="user-check"></i>
+    </div>
+    <div class="gsh-stat-info">
+      <h3>Active Users</h3>
+      <div class="gsh-stat-value">{{ stats.active_users }}</div>
+      <div class="gsh-growth growth-up">
+        <i data-lucide="trending-up" style="width:14px"></i> +5.2% active now
+      </div>
+    </div>
+  </div>
+
+  <div class="gsh-stat-card">
+    <div class="gsh-stat-icon" style="background: #FFF7ED; color: #EA580C;">
+      <i data-lucide="clock"></i>
+    </div>
+    <div class="gsh-stat-info">
+      <h3>Pending Approvals</h3>
+      <div class="gsh-stat-value">{{ stats.pending_approvals }}</div>
+      <div class="gsh-growth growth-down">
+        <i data-lucide="alert-circle" style="width:14px"></i> Action required
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- Main Analytics Column -->
+  <div class="dashboard-main">
+    <div class="panel-white mb-4">
+      <div class="panel-header">
+        <div class="panel-title">Business Growth & Tax collection</div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary">Monthly</button>
+          <button class="btn btn-sm btn-outline-secondary">Yearly</button>
+        </div>
+      </div>
+      <div style="height: 300px; position: relative;">
+        <canvas id="mainDashboardChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel-white">
+      <div class="panel-header">
+        <div class="panel-title">Recent Registrations</div>
+        <a href="{% url 'admin_businesses' %}" class="btn btn-sm btn-link">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="gsh-table">
+          <thead>
+            <tr>
+              <th>Business Name</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gaalkacyo Solar</td>
+              <td>Energy</td>
+              <td><span class="badge badge-success">Approved</span></td>
+              <td>Mar 10, 2026</td>
+            </tr>
+            <tr>
+              <td>Sahal Logistics</td>
+              <td>Transport</td>
+              <td><span class="badge badge-warning">Pending</span></td>
+              <td>Mar 09, 2026</td>
+            </tr>
+            <tr>
+              <td>Galkacyo Market</td>
+              <td>Retail</td>
+              <td><span class="badge badge-success">Approved</span></td>
+              <td>Mar 08, 2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Column -->
+  <div class="dashboard-side">
+    <div class="panel-white mb-4">
+      <div class="panel-title mb-4">Quick Actions</div>
+      <div class="d-grid gap-3">
+        <a href="{% url 'admin_manager_new' %}" class="btn btn-outline-primary d-flex align-items-center gap-2">
+          <i data-lucide="user-plus" style="width:18px"></i> Add New Manager
+        </a>
+        <a href="{% url 'admin_businesses' %}" class="btn btn-outline-primary d-flex align-items-center gap-2">
+          <i data-lucide="check-circle" style="width:18px"></i> Approve Businesses
+        </a>
+        <a href="{% url 'admin_reports' %}" class="btn btn-outline-primary d-flex align-items-center gap-2">
+          <i data-lucide="file-text" style="width:18px"></i> Generate Report
+        </a>
+        <a href="{% url 'admin_tax' %}" class="btn btn-outline-primary d-flex align-items-center gap-2">
+          <i data-lucide="banknote" style="width:18px"></i> Manage Tax
+        </a>
+      </div>
+    </div>
+
+    <div class="panel-white">
+      <div class="panel-title mb-4">Recent Activity</div>
+      <div class="activity-feed">
+        <div class="activity-item d-flex gap-3 mb-4">
+          <div class="activity-icon" style="color: var(--success)"><i data-lucide="check-circle" style="width:16px"></i></div>
+          <div class="activity-content">
+            <div class="fw-bold small">Business Approved</div>
+            <div class="text-muted smaller">Galkacyo Solar approved by Admin</div>
+            <div class="text-muted extra-small mt-1">2 mins ago</div>
+          </div>
+        </div>
+        <div class="activity-item d-flex gap-3 mb-4">
+          <div class="activity-icon" style="color: var(--blue-deep)"><i data-lucide="user-plus" style="width:16px"></i></div>
+          <div class="activity-content">
+            <div class="fw-bold small">New Manager</div>
+            <div class="text-muted smaller">Manager 'Ahmed' was added</div>
+            <div class="text-muted extra-small mt-1">15 mins ago</div>
+          </div>
+        </div>
+        <div class="activity-item d-flex gap-3">
+          <div class="activity-icon" style="color: var(--warning)"><i data-lucide="alert-circle" style="width:16px"></i></div>
+          <div class="activity-content">
+            <div class="fw-bold small">New Complaint</div>
+            <div class="text-muted smaller">Ticket #GSH-102 submitted</div>
+            <div class="text-muted extra-small mt-1">1 hour ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .extra-small { font-size: 11px; }
+  .smaller { font-size: 13px; }
+  .dashboard-grid { margin-top: 8px; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const ctx = document.getElementById('mainDashboardChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      datasets: [
+        {
+          label: 'Revenue ($)',
+          data: [8500, 9200, 10500, 11200, 12800, 14250],
+          borderColor: '#1E3A8A',
+          backgroundColor: 'rgba(30, 58, 138, 0.05)',
+          fill: true,
+          tension: 0.4
+        },
+        {
+          label: 'Businesses',
+          data: [45, 52, 60, 68, 75, 82],
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.05)',
+          fill: true,
+          tension: 0.4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false,
+      },
+      plugins: {
+        legend: { 
+          position: 'bottom',
+          labels: {
+            usePointStyle: true,
+            padding: 20,
+            font: { size: 12, family: "'Inter', sans-serif" }
+          }
+        },
+        tooltip: {
+          backgroundColor: '#1E293B',
+          padding: 12,
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 },
+          cornerRadius: 8
+        }
+      },
+      scales: {
+        y: { 
+          beginAtZero: true, 
+          grid: { color: '#F3F4F6', drawBorder: false },
+          ticks: { font: { family: "'Inter', sans-serif" } }
+        },
+        x: { 
+          grid: { display: false },
+          ticks: { font: { family: "'Inter', sans-serif" } }
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

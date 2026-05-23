@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block page_title %}My Documents{% endblock %}
+{% block page_title_header %}Official Business Documents{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-4">
+        <!-- Document Cards -->
+        <div class="col-md-4">
+            <div class="dashboard-panel text-center py-5 h-100 document-card">
+                <div class="doc-icon-box bg-primary mx-auto mb-4">
+                    <i data-lucide="image"></i>
+                </div>
+                <h5 class="doc-title">Business Logo</h5>
+                <p class="doc-meta">{% if business.logo %}Verified on {{ business.created_at|date:"M d, Y" }}{% else %}Not yet uploaded{% endif %}</p>
+                
+                <div class="doc-actions">
+                    {% if business.logo %}
+                    <a href="{{ business.logo.url }}" target="_blank" class="gsh-btn-primary text-decoration-none w-100 mb-2">View File</a>
+                    <a href="{{ business.logo.url }}" download class="btn-download"><i data-lucide="download"></i> Download</a>
+                    {% else %}
+                    <span class="badge bg-light text-muted w-100 py-2">Missing</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="dashboard-panel text-center py-5 h-100 document-card">
+                <div class="doc-icon-box bg-success mx-auto mb-4">
+                    <i data-lucide="camera"></i>
+                </div>
+                <h5 class="doc-title">Business Photo</h5>
+                <p class="doc-meta">{% if business.photo %}Verified on {{ business.created_at|date:"M d, Y" }}{% else %}Not yet uploaded{% endif %}</p>
+                
+                <div class="doc-actions">
+                    {% if business.photo %}
+                    <a href="{{ business.photo.url }}" target="_blank" class="gsh-btn-primary text-decoration-none w-100 mb-2">View File</a>
+                    <a href="{{ business.photo.url }}" download class="btn-download"><i data-lucide="download"></i> Download</a>
+                    {% else %}
+                    <span class="badge bg-light text-muted w-100 py-2">Missing</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="dashboard-panel text-center py-5 h-100 document-card">
+                <div class="doc-icon-box bg-info mx-auto mb-4">
+                    <i data-lucide="file-text"></i>
+                </div>
+                <h5 class="doc-title">ID Document</h5>
+                <p class="doc-meta">{% if business.id_document %}Verified on {{ business.created_at|date:"M d, Y" }}{% else %}Not yet uploaded{% endif %}</p>
+                
+                <div class="doc-actions">
+                    {% if business.id_document %}
+                    <a href="{{ business.id_document.url }}" target="_blank" class="gsh-btn-primary text-decoration-none w-100 mb-2">View File</a>
+                    <a href="{{ business.id_document.url }}" download class="btn-download"><i data-lucide="download"></i> Download</a>
+                    {% else %}
+                    <span class="badge bg-light text-muted w-100 py-2">Missing</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-panel text-center py-5 h-100 document-card">
+                <div class="doc-icon-box bg-warning mx-auto mb-4">
+                    <i data-lucide="map-pin"></i>
+                </div>
+                <h5 class="doc-title">Proof of Location</h5>
+                <p class="doc-meta">{% if business.proof_location %}Verified on {{ business.created_at|date:"M d, Y" }}{% else %}Not yet uploaded{% endif %}</p>
+                
+                <div class="doc-actions">
+                    {% if business.proof_location %}
+                    <a href="{{ business.proof_location.url }}" target="_blank" class="gsh-btn-primary text-decoration-none w-100 mb-2">View File</a>
+                    <a href="{{ business.proof_location.url }}" download class="btn-download"><i data-lucide="download"></i> Download</a>
+                    {% else %}
+                    <span class="badge bg-light text-muted w-100 py-2">Missing</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-panel mt-5 p-4 border-start border-4 border-primary">
+        <div class="d-flex align-items-center gap-4">
+            <div class="stat-icon-box bg-primary" style="width: 48px; height: 48px;">
+                <i data-lucide="info"></i>
+            </div>
+            <div>
+                <h6 class="panel-title mb-1">Update Instructions</h6>
+                <p class="panel-subtitle mb-0">To update or replace any of your registered documents, please contact the municipal office or use the support ticketing system. All updates require verification.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Consistent modern dashboard styles */
+    .dashboard-panel {
+        background: #FFFFFF;
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid #EEEEEE;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .document-card:hover { 
+        transform: translateY(-5px); 
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    }
+    
+    .doc-icon-box {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        color: white;
+    }
+    .doc-icon-box i { width: 32px; height: 32px; }
+    .doc-icon-box.bg-primary { background: #4A90E2; }
+    .doc-icon-box.bg-success { background: #10B981; }
+    .doc-icon-box.bg-info { background: #0EA5E9; }
+    .doc-icon-box.bg-warning { background: #F59E0B; }
+    
+    .doc-title { font-weight: 800; color: #333333; margin-bottom: 8px; }
+    .doc-meta { font-size: 0.8rem; color: #757575; margin-bottom: 24px; }
+    
+    .doc-actions { display: flex; flex-direction: column; gap: 8px; padding: 0 20px; }
+    .btn-download { 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        gap: 8px; 
+        background: #F5F5F5; 
+        color: #757575; 
+        border: none; 
+        padding: 10px; 
+        border-radius: 10px; 
+        font-weight: 700; 
+        font-size: 0.85rem; 
+        text-decoration: none; 
+        transition: background 0.2s; 
+    }
+    .btn-download:hover { background: #EEEEEE; color: #333333; }
+    
+    .panel-title { font-size: 1.1rem; font-weight: 800; color: #333333; margin: 0; }
+    .panel-subtitle { font-size: 0.85rem; color: #757575; margin-top: 4px; }
+    .stat-icon-box { border-radius: 12px; display: grid; place-items: center; color: white; }
+    .bg-primary { background: #4A90E2; }
+</style>
+{% endblock %}

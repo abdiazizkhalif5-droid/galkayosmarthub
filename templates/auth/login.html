@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block page_title %}Login{% endblock %}
+{% block body_class %}login-body{% endblock %}
+
+{% block head %}
+<style>
+  /* Local overrides to hide base sidebar/topbar on login page */
+  .login-body .gsh-layout { display: block !important; }
+  .login-body .gsh-sidebar, .login-body .gsh-topbar, .login-body .header-nav-bar { display: none !important; }
+  .login-body .gsh-main { margin-left: 0 !important; width: 100% !important; padding: 0 !important; background: transparent !important; }
+  .login-body .gsh-content { padding: 0 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gsh-auth-layout">
+  <!-- Sidebar Navigation (Matches Image) -->
+  <aside class="gsh-auth-sidebar">
+    <div class="auth-logo-box">
+      <img src="/media/Logo/logo.png" alt="GSH Logo" class="auth-logo-img" style="width: 50px; height: 50px; object-fit: contain; background: transparent; border-radius: 0; padding: 0;">
+      <span class="auth-logo-text">Gaalkacyo<br>Smart Hub</span>
+    </div>
+    
+    <nav class="auth-nav">
+      <div class="gsh-sidebar-label" style="padding: 16px 12px 8px; font-size: 0.65rem; text-transform: uppercase; font-weight: 700; color: var(--sidebar-text-muted); letter-spacing: 1.2px;">Navigation</div>
+      <a href="/" class="auth-nav-item"><i data-lucide="home"></i><span>Home</span></a>
+      <a href="/about/" class="auth-nav-item"><i data-lucide="info"></i><span>About System</span></a>
+      <a href="/business/directory/" class="auth-nav-item"><i data-lucide="search"></i><span>Search Business</span></a>
+      <a href="/submit-complaint/" class="auth-nav-item"><i data-lucide="megaphone"></i><span>Submit Complaint</span></a>
+      <a href="/login/" class="auth-nav-item active"><i data-lucide="log-in"></i><span>Login</span></a>
+    </nav>
+  </aside>
+
+  <!-- Main Login Area -->
+  <main class="gsh-auth-main">
+    <div class="gsh-login-card">
+      <div class="gsh-login-header">
+        <img src="/media/Logo/logo.png" alt="Logo" style="width: 80px; height: 80px; margin-bottom: 20px; object-fit: contain;">
+        <h2>Welcome back</h2>
+        <p>Sign in to Gaalkacyo Smart Hub</p>
+      </div>
+      
+      <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="gsh-form-group">
+          <label for="username">Username or Email</label>
+          <div class="gsh-input-wrapper">
+            <input type="text" class="gsh-input" id="username" name="username" placeholder="Enter your username or email" required>
+          </div>
+        </div>
+        
+        <div class="gsh-form-group">
+          <label for="password">Password</label>
+          <div class="gsh-input-wrapper">
+            <input type="password" class="gsh-input" id="password" name="password" placeholder="••••••••" required>
+            <button type="button" class="gsh-pwd-toggle" id="togglePwd" aria-label="Toggle password visibility">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+        
+        <label class="gsh-remember-me">
+          <input type="checkbox" value="on" id="rememberMe" name="remember_me">
+          <span>Remember me</span>
+        </label>
+        
+        <button type="submit" class="gsh-login-btn">
+          Login
+        </button>
+        
+        {% if form.errors %}
+        <div class="alert alert-danger mt-4" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; border-radius: 12px; font-size: 14px; text-align: center;">
+          Invalid username or password.
+        </div>
+        {% endif %}
+      </form>
+    </div>
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const pwd = document.getElementById('password');
+  const t = document.getElementById('togglePwd');
+  if (t && pwd) {
+    t.addEventListener('click', () => {
+      const isPwd = pwd.type === 'password';
+      pwd.type = isPwd ? 'text' : 'password';
+      t.innerHTML = isPwd ? '<i data-lucide="eye-off"></i>' : '<i data-lucide="eye"></i>';
+      if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+    });
+  }
+  if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+});
+</script>
+{% endblock %}

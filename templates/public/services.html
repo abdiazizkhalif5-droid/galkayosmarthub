@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block page_title %}Services Hub{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-title">Explore Smart Services in Gaalkacyo</div>
+    <div class="section-sub">Discover digital services designed to connect citizens, businesses, and the local community through secure smart technology.</div>
+    <div class="svc-grid" style="margin-top: 10px">
+      <div class="svc-card reveal">
+        <i class="icon" data-lucide="file-plus"></i>
+        <div class="title">Register Business</div>
+        <div class="desc">Officially register and manage your business digitally.</div>
+        <a href="/business/register/" class="btn btn-success btn-solid emerald with-icon" style="margin-top:8px"><i data-lucide="briefcase"></i> Start Registration</a>
+      </div>
+      <div class="svc-card reveal">
+        <i class="icon" data-lucide="search"></i>
+        <div class="title">Search Businesses</div>
+        <div class="desc">Browse and discover registered businesses in Gaalkacyo.</div>
+        <a href="/business/directory/" class="btn btn-primary btn-solid with-icon" style="margin-top:8px"><i data-lucide="search"></i> Open Directory</a>
+      </div>
+      <div class="svc-card reveal">
+        <i class="icon" data-lucide="megaphone"></i>
+        <div class="title">Submit Complaint</div>
+        <div class="desc">Report community issues anonymously with image evidence.</div>
+        <a href="/complaints/new/" class="btn btn-warning btn-solid accent with-icon" style="margin-top:8px"><i data-lucide="megaphone"></i> Submit Complaint</a>
+      </div>
+      <div class="svc-card reveal">
+        <i class="icon" data-lucide="eye"></i>
+        <div class="title">Community Reports</div>
+        <div class="desc">View public issues submitted by citizens across the city.</div>
+        <a href="/citizen/complaints/" class="btn btn-primary btn-solid with-icon" style="margin-top:8px"><i data-lucide="list"></i> View Reports</a>
+      </div>
+      <div class="svc-card reveal">
+        <i class="icon" data-lucide="badge-check"></i>
+        <div class="title">Verified Businesses</div>
+        <div class="desc">Find businesses approved by the municipality.</div>
+        <a href="/business/directory/?status=ACTIVE" class="btn btn-success btn-solid emerald with-icon" style="margin-top:8px"><i data-lucide="badge-check"></i> View Verified</a>
+      </div>
+      <div class="svc-card reveal">
+        <i class="icon" data-lucide="info"></i>
+        <div class="title">About the System</div>
+        <div class="desc">Learn about the Gaalkacyo Smart Hub initiative.</div>
+        <a href="/about/" class="btn btn-primary btn-solid with-icon" style="margin-top:8px"><i data-lucide="info"></i> Learn More</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

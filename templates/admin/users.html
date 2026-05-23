@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block page_title %}Manage Business Owners{% endblock %}
+
+{% block head %}
+<style>
+  :root {
+    --admin-primary: #4A90E2;
+    --admin-bg: #F5F7FA;
+    --admin-card-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .admin-table-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--admin-card-shadow);
+    border: 1px solid #edf2f7;
+    overflow: hidden;
+  }
+
+  .admin-table thead {
+    background-color: #f8fafc;
+  }
+
+  .admin-table th {
+    font-weight: 600;
+    color: #4a5568;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 16px 24px;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .admin-table td {
+    padding: 16px 24px;
+    vertical-align: middle;
+    color: #2d3748;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .status-pill {
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .status-active { background: #def7ec; color: #03543f; }
+  .status-inactive { background: #fde2e1; color: #9b1c1c; }
+
+  .role-badge {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .admin-btn-primary {
+    background-color: var(--admin-primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none !important;
+  }
+
+  .admin-btn-primary:hover {
+    background-color: #357abd;
+    transform: translateY(-1px);
+    color: white;
+  }
+
+  .card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .search-box {
+    position: relative;
+    max-width: 300px;
+  }
+
+  .search-box input {
+    padding-left: 40px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 0.9rem;
+  }
+
+  .search-box i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+    width: 16px;
+  }
+</style>
+{% endblock %}
+
+{% block page_title_header %}Business Owner Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="admin-table-card">
+    <div class="card-header-flex">
+      <div class="d-flex align-items-center gap-3">
+        <h5 class="fw-bold mb-0">Registered Business Owners</h5>
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" class="form-control" placeholder="Search owners..." id="userSearch">
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table admin-table mb-0" id="userTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user_obj in users %}
+          <tr class="animate-row">
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: #fffbeb; color: #f59e0b; display: grid; place-items: center; font-weight: 700; font-size: 0.8rem;">
+                  {{ user_obj.username|first|upper }}
+                </div>
+                <span class="fw-bold">{{ user_obj.get_full_name|default:user_obj.username }}</span>
+              </div>
+            </td>
+            <td>{{ user_obj.email }}</td>
+            <td>{{ user_obj.phone|default:"-" }}</td>
+            <td>
+              <span class="role-badge">{{ user_obj.role.role_name|default:"Business Owner" }}</span>
+            </td>
+            <td>
+              <span class="status-pill {% if user_obj.is_active %}status-active{% else %}status-inactive{% endif %}">
+                {% if user_obj.is_active %}Active{% else %}Inactive{% endif %}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{% url 'admin_user_edit' user_obj.pk %}" class="btn btn-sm btn-light border" title="Edit">
+                  <i data-lucide="edit-2" style="width: 14px;"></i>
+                </a>
+                <button class="btn btn-sm btn-light border text-warning" title="Reset Password" onclick="alert('Password reset link sent to {{ user_obj.email }}')">
+                  <i data-lucide="key" style="width: 14px;"></i>
+                </button>
+                <a href="{% url 'admin_user_delete' user_obj.pk %}" class="btn btn-sm btn-light border text-danger" title="Delete">
+                  <i data-lucide="trash-2" style="width: 14px;"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">No business owners found in the system.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Simple search functionality
+  document.getElementById('userSearch').addEventListener('keyup', function() {
+    const term = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#userTable tbody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(term) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

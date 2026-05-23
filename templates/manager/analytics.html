@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="panel-white mb-4">
+      <div class="panel-header">
+        <div class="panel-title">Monthly Revenue Trend</div>
+      </div>
+      <div style="height: 350px;">
+        <canvas id="revenueTrendChart"></canvas>
+      </div>
+    </div>
+    <div class="panel-white">
+      <div class="panel-header">
+        <div class="panel-title">Business Category Distribution</div>
+      </div>
+      <div style="height: 350px;">
+        <canvas id="categoryDistributionChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="panel-white h-100">
+      <div class="panel-header">
+        <div class="panel-title">System Performance Overview</div>
+      </div>
+      <div class="d-grid gap-4 mt-4">
+        <div class="gsh-stat-item p-3 rounded-3" style="background: var(--bg-light)">
+          <div class="text-muted small">Total Businesses</div>
+          <div class="h3 fw-bold mb-0 text-primary">{{ stats.total_businesses }}</div>
+        </div>
+        <div class="gsh-stat-item p-3 rounded-3" style="background: var(--bg-light)">
+          <div class="text-muted small">Active Licenses</div>
+          <div class="h3 fw-bold mb-0 text-success">{{ stats.active_licenses }}</div>
+        </div>
+        <div class="gsh-stat-item p-3 rounded-3" style="background: var(--bg-light)">
+          <div class="text-muted small">Total Revenue Collected</div>
+          <div class="h3 fw-bold mb-0 text-info">${{ stats.total_revenue }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Revenue Trend Chart
+  new Chart(document.getElementById('revenueTrendChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      datasets: [{
+        label: 'Revenue ($)',
+        data: [12000, 19000, 15000, 25000, 22000, 30000],
+        borderColor: '#3B82F6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Category Distribution Chart
+  new Chart(document.getElementById('categoryDistributionChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: {{ labels|safe }},
+      datasets: [{
+        data: {{ data|safe }},
+        backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+});
+</script>
+{% endblock %}

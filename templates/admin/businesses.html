@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block page_title %}Business Records{% endblock %}
+
+{% block head %}
+<style>
+  :root {
+    --admin-primary: #4A90E2;
+    --admin-bg: #F5F7FA;
+    --admin-card-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .admin-table-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--admin-card-shadow);
+    border: 1px solid #edf2f7;
+    overflow: hidden;
+  }
+
+  .admin-table thead {
+    background-color: #f8fafc;
+  }
+
+  .admin-table th {
+    font-weight: 600;
+    color: #4a5568;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 16px 24px;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .admin-table td {
+    padding: 16px 24px;
+    vertical-align: middle;
+    color: #2d3748;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .status-pill {
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .status-approved { background: #def7ec; color: #03543f; }
+  .status-pending { background: #fef3c7; color: #92400e; }
+  .status-rejected { background: #fde2e1; color: #9b1c1c; }
+  .status-suspended { background: #fee2e2; color: #991b1b; }
+
+  .category-badge {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .admin-btn-primary {
+    background-color: var(--admin-primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none !important;
+  }
+
+  .admin-btn-primary:hover {
+    background-color: #357abd;
+    transform: translateY(-1px);
+    color: white;
+  }
+
+  .card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .search-box {
+    position: relative;
+    max-width: 400px;
+    flex: 1;
+  }
+
+  .search-box input {
+    padding-left: 40px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 0.9rem;
+  }
+
+  .search-box i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+    width: 16px;
+  }
+
+  .doc-link {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: #f8fafc;
+    color: #64748b;
+    transition: all 0.2s;
+    text-decoration: none !important;
+  }
+
+  .doc-link:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+</style>
+{% endblock %}
+
+{% block page_title_header %}Business Records Database{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <div class="admin-table-card">
+    <div class="card-header-flex">
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input type="text" class="form-control" placeholder="Search by name, owner, phone, or location..." id="businessSearch">
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary rounded-pill px-3 d-flex align-items-center gap-2" onclick="window.print()">
+          <i data-lucide="printer" style="width: 16px;"></i>
+          <span>Print Report</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table admin-table mb-0" id="businessTable">
+        <thead>
+          <tr>
+            <th>Business Details</th>
+            <th>Owner Info</th>
+            <th>Category & Location</th>
+            <th>Tax Status</th>
+            <th>Status</th>
+            <th>Docs</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in businesses %}
+          <tr class="business-row animate-row">
+            <td>
+              <div class="fw-bold text-dark">{{ b.business_name }}</div>
+              <div class="small text-muted">{{ b.registration_number }}</div>
+            </td>
+            <td>
+              <div class="text-dark">{{ b.owner.get_full_name|default:b.owner.username }}</div>
+              <div class="small text-muted">{{ b.owner_phone|default:b.owner.phone|default:"-" }}</div>
+            </td>
+            <td>
+              <span class="category-badge mb-1 d-inline-block">{{ b.category }}</span>
+              <div class="small text-muted"><i data-lucide="map-pin" style="width: 12px; vertical-align: middle;"></i> {{ b.location|truncatechars:20 }}</div>
+            </td>
+            <td>
+              <div class="text-dark">******</div>
+              <div class="small {% if b.previous_tax_status == 'HAS_TAX' %}text-danger{% else %}text-success{% endif %}">
+                {{ b.get_previous_tax_status_display }}
+              </div>
+            </td>
+            <td>
+              <span class="status-pill {% if b.status == 'APPROVED' or b.status == 'ACTIVE' %}status-approved{% elif b.status == 'PENDING' %}status-pending{% elif b.status == 'REJECTED' %}status-rejected{% else %}status-suspended{% endif %}">
+                {{ b.status|title }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                {% if b.logo %}
+                <a href="{{ b.logo.url }}" target="_blank" class="doc-link" title="Logo">
+                  <i data-lucide="image" style="width: 14px;"></i>
+                </a>
+                {% endif %}
+                {% if b.id_document %}
+                <a href="{{ b.id_document.url }}" target="_blank" class="doc-link" title="ID Document">
+                  <i data-lucide="file-text" style="width: 14px;"></i>
+                </a>
+                {% endif %}
+                {% if b.proof_location %}
+                <a href="{{ b.proof_location.url }}" target="_blank" class="doc-link" title="Proof of Location">
+                  <i data-lucide="map-pin" style="width: 14px;"></i>
+                </a>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <div class="dropdown">
+                <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
+                  <i data-lucide="more-horizontal" style="width: 16px;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+                  <li><h6 class="dropdown-header">Quick Actions</h6></li>
+                  {% if b.status == 'PENDING' %}
+                  <li>
+                    <form method="post" action="{% url 'admin_business_action' b.id 'approve' %}">
+                      {% csrf_token %}
+                      <button class="dropdown-item text-success"><i data-lucide="check" class="me-2" style="width: 14px;"></i>Approve</button>
+                    </form>
+                  </li>
+                  <li>
+                    <form method="post" action="{% url 'admin_business_action' b.id 'reject' %}">
+                      {% csrf_token %}
+                      <button class="dropdown-item text-warning"><i data-lucide="x" class="me-2" style="width: 14px;"></i>Reject</button>
+                    </form>
+                  </li>
+                  {% endif %}
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="{% url 'admin_business_edit' b.pk %}"><i data-lucide="edit-2" class="me-2" style="width: 14px;"></i>Edit Record</a></li>
+                  <li><a class="dropdown-item" href="#"><i data-lucide="eye" class="me-2" style="width: 14px;"></i>View Details</a></li>
+                  <li><a class="dropdown-item text-danger" href="{% url 'admin_business_delete' b.pk %}"><i data-lucide="trash-2" class="me-2" style="width: 14px;"></i>Delete Record</a></li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">No business records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Advanced search functionality
+  document.getElementById('businessSearch').addEventListener('keyup', function() {
+    const term = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#businessTable tbody tr.business-row');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(term) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

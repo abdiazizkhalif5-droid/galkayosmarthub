@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% block page_title %}Search Business Directory{% endblock %}
+
+{% block head %}
+<style>
+  /* Header Area Redesign */
+  .directory-header {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    border: 1px solid #E2E8F0;
+    margin-bottom: 30px;
+  }
+  
+  .directory-title-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .directory-icon-box {
+    width: 48px;
+    height: 48px;
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Search & Filter Bar Redesign */
+  .search-filter-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #F8FAFC;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid #F1F5F9;
+  }
+
+  .search-input-group {
+    flex: 1;
+    min-width: 300px;
+    position: relative;
+  }
+  
+  .search-input-group i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    width: 18px;
+  }
+  
+  .search-input-group input {
+    width: 100%;
+    height: 48px;
+    padding-left: 48px;
+    padding-right: 16px;
+    border-radius: 12px;
+    border: 1px solid #E2E8F0;
+    background: white;
+    font-size: 15px;
+    transition: all 0.2s ease;
+  }
+  
+  .search-input-group input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+
+  .filter-select-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid #E2E8F0;
+    height: 48px;
+  }
+  
+  .filter-select-group i { color: #94A3B8; width: 16px; }
+  
+  .filter-select-group select {
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1E293B;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .btn-search-apply {
+    height: 48px;
+    padding: 0 24px;
+    background: #0F172A;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-search-apply:hover {
+    background: #1E293B;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  }
+
+  .btn-search-reset {
+    height: 48px;
+    padding: 0 24px;
+    background: white;
+    color: #64748B;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .btn-search-reset:hover {
+    background: #F8FAFC;
+    color: #1E293B;
+  }
+
+  /* Business Result Cards Redesign */
+  .directory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 24px;
+  }
+
+  .business-result-card {
+    background: white;
+    border-radius: 20px;
+    border: 1px solid #E2E8F0;
+    padding: 24px;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  
+  .business-result-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    border-color: #3b82f6;
+  }
+
+  .business-status-badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  
+  .status-active { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+  .status-pending { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+  .status-expired { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+
+  .business-meta-info {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #64748B;
+  }
+  
+  .meta-item i { width: 14px; }
+
+  .business-action-footer {
+    border-top: 1px solid #F1F5F9;
+    padding-top: 16px;
+    margin-top: 8px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-action-verify {
+    flex: 1;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-action-verify:hover {
+    background: #2563eb;
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+  }
+
+  .btn-action-pdf {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F8FAFC;
+    color: #EF4444;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-action-pdf:hover {
+    background: #FEE2E2;
+    border-color: #F87171;
+  }
+
+  @media (max-width: 576px) {
+    .directory-grid { grid-template-columns: 1fr; }
+    .search-filter-container { flex-direction: column; }
+    .search-input-group { min-width: 100%; }
+    .btn-search-apply, .btn-search-reset { width: 100%; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <!-- Header & Search Controls -->
+  <div class="directory-header">
+    <div class="directory-title-box">
+      <div class="directory-icon-box">
+        <i data-lucide="search" style="width: 24px;"></i>
+      </div>
+      <div>
+        <h4 class="fw-bold mb-0">Public Business Directory</h4>
+        <p class="text-muted smaller mb-0">Search and verify registered businesses within Gaalkacyo.</p>
+      </div>
+    </div>
+
+    <form method="get" class="search-filter-container">
+      <div class="search-input-group">
+        <i data-lucide="search"></i>
+        <input type="text" name="q" placeholder="Search by name, category or reg number..." value="{{ request.GET.q }}">
+      </div>
+      
+      <div class="filter-select-group">
+        <i data-lucide="sliders-horizontal"></i>
+        <select name="status">
+          <option value="">All Status</option>
+          <option value="ACTIVE" {% if request.GET.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+          <option value="EXPIRED" {% if request.GET.status == 'EXPIRED' %}selected{% endif %}>Expired</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-search-apply">Apply Search</button>
+      <a href="/business/directory/" class="btn-search-reset">Reset</a>
+    </form>
+  </div>
+
+  <!-- Results Grid -->
+  <div class="directory-grid">
+    {% for b in businesses %}
+    <div class="business-result-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            {{ b.business_name }}
+            {% if b.has_license %}
+            <i data-lucide="badge-check" class="text-success" style="width: 18px;" title="Verified Business"></i>
+            {% endif %}
+          </h5>
+          <span class="badge bg-light text-primary border border-primary px-2 rounded-pill" style="font-size: 11px;">
+            {{ b.category|title }}
+          </span>
+        </div>
+        
+        <div class="business-status-badge {% if b.has_license %}status-active{% else %}status-pending{% endif %}">
+          {% if b.has_license %}
+            {% if b.license %}{{ b.license.status }}{% else %}Active{% endif %}
+          {% else %}
+            Pending
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="business-meta-info">
+        <div class="meta-item">
+          <i data-lucide="hash"></i>
+          <span>Reg: {{ b.registration_number }}</span>
+        </div>
+        <div class="meta-item">
+          <i data-lucide="map-pin"></i>
+          <span>{{ b.location }}</span>
+        </div>
+        <div class="meta-item">
+          <i data-lucide="calendar"></i>
+          <span>Registered: {{ b.created_at|date:"M d, Y" }}</span>
+        </div>
+        {% if b.license %}
+        <div class="meta-item">
+          <i data-lucide="shield-check"></i>
+          <span>Valid until: {{ b.license.expiry_date|date:"M d, Y" }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="business-action-footer">
+        {% if b.has_license %}
+        <a href="/verify/{{ b.lic_number }}/" class="btn-action-verify">
+          <i data-lucide="check-circle" style="width: 14px;"></i>
+          Verify License
+        </a>
+        <a href="/license/{{ b.lic_number }}/pdf/" class="btn-action-pdf" title="Download PDF Certificate">
+          <i data-lucide="file-text" style="width: 16px;"></i>
+        </a>
+        {% else %}
+        <div class="w-100 text-center py-2 bg-light rounded-3 text-muted smaller">
+          <i data-lucide="clock" class="me-1" style="width: 12px;"></i>
+          Verification in progress
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="text-center py-5 bg-white rounded-4 border border-dashed">
+        <i data-lucide="inbox" class="text-muted mb-3" style="width: 48px; height: 48px;"></i>
+        <h5 class="text-muted">No businesses found matching your criteria.</h5>
+        <p class="text-muted small">Try adjusting your search terms or filters.</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

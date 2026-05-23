@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block page_title %}Email Verified{% endblock %}
+{% block content %}
+<div class="gsh-auth-bg">
+  <div class="gsh-auth-card">
+    <div class="title">Success</div>
+    <div class="sub">Your email <strong>{{ email }}</strong> has been verified.</div>
+    <a href="/business/dashboard" class="btn btn-primary mt-3">Go to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

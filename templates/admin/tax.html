@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block page_title %}Tax & Revenue Monitoring{% endblock %}
+{% block page_title_header %}Tax & Revenue Oversight{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <!-- Total Collected -->
+        <div class="col-md-3">
+            <div class="tax-summary-card">
+                <div class="tax-card-icon text-success" style="background: rgba(16, 185, 129, 0.1);">
+                    <i data-lucide="dollar-sign"></i>
+                </div>
+                <div class="tax-card-content">
+                    <span class="tax-card-title">Total Collected</span>
+                    <h2 class="tax-card-value">${{ stats.total_collected }}</h2>
+                    <p class="tax-card-subtitle">All-time revenue</p>
+                </div>
+            </div>
+        </div>
+        <!-- Pending Taxes -->
+        <div class="col-md-3">
+            <div class="tax-summary-card">
+                <div class="tax-card-icon text-warning" style="background: rgba(245, 158, 11, 0.1);">
+                    <i data-lucide="clock"></i>
+                </div>
+                <div class="tax-card-content">
+                    <span class="tax-card-title">Pending Taxes</span>
+                    <h2 class="tax-card-value">${{ stats.pending_taxes }}</h2>
+                    <p class="tax-card-subtitle">Current period</p>
+                </div>
+            </div>
+        </div>
+        <!-- Overdue Taxes -->
+        <div class="col-md-3">
+            <div class="tax-summary-card">
+                <div class="tax-card-icon text-danger" style="background: rgba(239, 68, 68, 0.1);">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <div class="tax-card-content">
+                    <span class="tax-card-title">Overdue Taxes</span>
+                    <h2 class="tax-card-value">${{ stats.overdue_taxes }}</h2>
+                    <p class="tax-card-subtitle">Needs attention</p>
+                </div>
+            </div>
+        </div>
+        <!-- Paid Taxes -->
+        <div class="col-md-3">
+            <div class="tax-summary-card">
+                <div class="tax-card-icon text-primary" style="background: rgba(59, 130, 246, 0.1);">
+                    <i data-lucide="check-circle"></i>
+                </div>
+                <div class="tax-card-content">
+                    <span class="tax-card-title">Paid Taxes</span>
+                    <h2 class="tax-card-value">{{ stats.paid_taxes_count }}</h2>
+                    <p class="tax-card-subtitle">Completed records</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Grade Distribution -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">Business by Grade</h6>
+                </div>
+                <div class="card-body">
+                    {% for g in grade_distribution %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-bold">Grade {{ g.grade__name }}</span>
+                            <span class="small text-muted">{{ g.count }} Businesses</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" style="width: {{ g.count }}0%;"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-center text-muted py-4">No grading data available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">Recent Payment Records</h6>
+                    <span class="badge bg-light text-dark border fw-normal">Read-only Monitoring</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0 px-4 small fw-bold text-muted">Business & ID</th>
+                                <th class="border-0 small fw-bold text-muted">Grade</th>
+                                <th class="border-0 small fw-bold text-muted">Amount</th>
+                                <th class="border-0 small fw-bold text-muted">Due Date</th>
+                                <th class="border-0 small fw-bold text-muted">Status</th>
+                                <th class="border-0 text-end px-4 small fw-bold text-muted">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in taxes %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-bold">{{ t.business.business_name }}</div>
+                                    <div class="smaller text-muted">ID: {{ t.pk }}</div>
+                                </td>
+                                <td><span class="badge bg-light text-primary border border-primary px-3">Grade {{ t.grade.name }}</span></td>
+                                <td class="fw-bold">${{ t.amount }}</td>
+                                <td class="small">{{ t.due_date|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="badge {% if t.status == 'PAID' %}bg-success{% elif t.status == 'PENDING' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill px-3">
+                                        {{ t.status }}
+                                    </span>
+                                </td>
+                                <td class="text-end px-4">
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <a href="{% url 'admin_tax_edit' t.pk %}" class="btn btn-sm btn-outline-primary" title="Override Record">
+                                            <i data-lucide="edit" style="width: 14px;"></i>
+                                        </a>
+                                        <a href="{% url 'admin_tax_delete' t.pk %}" class="btn btn-sm btn-outline-danger" title="Delete Record">
+                                            <i data-lucide="trash-2" style="width: 14px;"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-5 text-muted">No tax records found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-lg-12 mt-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">System Audit Log (Tax Management)</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4 py-3 small fw-bold text-muted">User</th>
+                                <th class="small fw-bold text-muted">Action</th>
+                                <th class="small fw-bold text-muted">Details (Old → New)</th>
+                                <th class="small fw-bold text-muted">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in audit_logs %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-bold small">{{ log.user.username }}</div>
+                                    <div class="smaller text-muted">{{ log.ip_address }}</div>
+                                </td>
+                                <td><span class="badge bg-secondary rounded-pill px-3">{{ log.action }}</span></td>
+                                <td class="small">
+                                    {% if log.old_value %}
+                                    <div class="text-danger">Old: {{ log.old_value }}</div>
+                                    <div class="text-success">New: {{ log.new_value }}</div>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="smaller text-muted">{{ log.timestamp|date:"M d, Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No audit logs found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-lg-12 mt-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">Recent Payment Records</h6>
+                    <span class="badge bg-light text-dark border fw-normal">Read-only Monitoring</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0 px-4 small fw-bold text-muted">Business</th>
+                                <th class="border-0 small fw-bold text-muted">Amount</th>
+                                <th class="border-0 small fw-bold text-muted">Date</th>
+                                <th class="border-0 small fw-bold text-muted">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in payments %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-bold">{{ p.tax.business.business_name }}</div>
+                                    <div class="smaller text-muted">Grade {{ p.tax.grade.name }}</div>
+                                </td>
+                                <td class="fw-bold">${{ p.amount_paid }}</td>
+                                <td class="small">{{ p.payment_date|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="badge {% if p.status == 'PAID' %}bg-success{% elif p.status == 'PENDING' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill px-3">
+                                        {{ p.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-5 text-muted">No payments found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tax-summary-card {
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        border: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .tax-summary-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+        border-color: #e2e8f0;
+    }
+
+    .tax-card-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .tax-card-icon i {
+        width: 24px;
+        height: 24px;
+    }
+
+    .tax-card-content {
+        flex-grow: 1;
+    }
+
+    .tax-card-title {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+
+    .tax-card-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 2px;
+        line-height: 1.2;
+    }
+
+    .tax-card-subtitle {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .tax-summary-card {
+            padding: 20px;
+        }
+        .tax-card-value {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

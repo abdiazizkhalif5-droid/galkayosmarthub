@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block page_title %}Tax Management Hub{% endblock %}
+{% block page_title_header %}Tax & Inspection Management{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'manager_start_inspection' %}" class="btn btn-primary shadow-sm">
+    <i data-lucide="plus-circle" class="me-2" style="width:18px"></i> Start New Inspection
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Tabs for switching between Inspections and Tax Records -->
+    <ul class="nav nav-pills mb-4 gap-2" id="taxTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill px-4 shadow-sm" id="inspections-tab" data-bs-toggle="pill" data-bs-target="#inspections" type="button" role="tab">
+                <i data-lucide="search" class="me-2" style="width:16px"></i> All Inspections
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4 shadow-sm" id="taxes-tab" data-bs-toggle="pill" data-bs-target="#taxes" type="button" role="tab">
+                <i data-lucide="receipt" class="me-2" style="width:16px"></i> Generated Tax Records
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="taxTabsContent">
+        <!-- Inspections Tab -->
+        <div class="tab-pane fade show active" id="inspections" role="tabpanel">
+            <div class="dashboard-panel">
+                <div class="table-responsive">
+                    <table class="table dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Business</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Income</th>
+                                <th>Next Re-inspection</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in inspections %}
+                            <tr>
+                                <td class="td-date">{{ i.inspection_date|date:"M d, Y" }}</td>
+                                <td class="fw-bold">{{ i.business.business_name }}</td>
+                                <td>{{ i.business_type }}</td>
+                                <td><span class="badge bg-light text-dark border px-3">{{ i.get_business_size_display }}</span></td>
+                                <td class="fw-bold">${{ i.estimated_income }}</td>
+                                <td class="text-info">{{ i.next_inspection_date|date:"M d, Y" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'manager_business_inspect' i.business.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        Re-evaluate
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center py-5 text-muted">No inspections recorded yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tax Records Tab -->
+        <div class="tab-pane fade" id="taxes" role="tabpanel">
+            <div class="dashboard-panel">
+                <div class="table-responsive">
+                    <table class="table dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Date Created</th>
+                                <th>Business</th>
+                                <th>Grade</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in taxes %}
+                            <tr>
+                                <td class="td-date">{{ t.created_at|date:"M d, Y" }}</td>
+                                <td class="fw-bold">{{ t.business.business_name }}</td>
+                                <td><span class="badge bg-light text-primary border border-primary px-3">Grade {{ t.grade.name }}</span></td>
+                                <td class="fw-bold">${{ t.amount }}</td>
+                                <td>{{ t.due_date|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="badge {% if t.status == 'PAID' %}bg-success{% elif t.status == 'PENDING' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill px-3">
+                                        {{ t.status }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="#" class="action-btn" title="View Details"><i data-lucide="eye" style="width:16px"></i></a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center py-5 text-muted">No tax records generated yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-pills .nav-link { color: #64748B; background: #F8FAFC; border: 1px solid #E2E8F0; margin-right: 8px; }
+    .nav-pills .nav-link.active { background: #4A90E2; color: white; border-color: #4A90E2; }
+    .dashboard-panel { background: #FFFFFF; border-radius: 20px; padding: 24px; border: 1px solid #EEEEEE; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); }
+    .dashboard-table thead th { background: #F8FAFC; border-bottom: 2px solid #EEEEEE; color: #64748B; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; padding: 16px; }
+    .dashboard-table tbody td { padding: 16px; border-bottom: 1px solid #EEEEEE; vertical-align: middle; }
+    .td-date { font-weight: 600; color: #333333; }
+</style>
+{% endblock %}

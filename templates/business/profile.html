@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block page_title %}Owner Profile Settings{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="gsh-panel">
+            <div class="gsh-panel-title"><i data-lucide="user-cog" class="me-2"></i>Profile & Security</div>
+            
+            <div class="mt-4 border-bottom pb-4 mb-4">
+                <h6 class="fw-bold mb-3 text-primary">Personal Information</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Full Name</small>
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Email Address</small>
+                        <strong>{{ user.email }}</strong>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Phone Number</small>
+                        <strong>{{ user.phone|default:"Not specified" }}</strong>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Account Role</small>
+                        <span class="badge bg-secondary">{{ user.role.role_name }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h6 class="fw-bold mb-3 text-primary">Security Settings</h6>
+                <div class="alert alert-light border small">
+                    <i data-lucide="shield-check" class="me-2 text-success"></i> To change your password or update your contact details, please submit a request to the system administrator or visit the municipal office for identity verification.
+                </div>
+                <button class="btn btn-outline-danger mt-2" onclick="openPasswordModal()">Change Password (Protected)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="passwordModal" class="gsh-modal-overlay" style="display: none;">
+    <div class="gsh-modal-content animate-row">
+        <div class="gsh-modal-header">
+            <h5 class="mb-0"><i data-lucide="lock" class="me-2"></i>Change Password</h5>
+            <button class="btn-close-modal" onclick="closePasswordModal()">&times;</button>
+        </div>
+        <div class="gsh-modal-body">
+            <form id="changePasswordForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Old Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i data-lucide="key" style="width:16px"></i></span>
+                        <input type="password" name="old_password" class="form-control border-start-0" required placeholder="Enter current password">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i data-lucide="shield-plus" style="width:16px"></i></span>
+                        <input type="password" name="new_password" id="new_password" class="form-control border-start-0" required minlength="8" placeholder="At least 8 characters">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold">Confirm New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i data-lucide="check-circle" style="width:16px"></i></span>
+                        <input type="password" name="confirm_password" id="confirm_password" class="form-control border-start-0" required placeholder="Repeat new password">
+                    </div>
+                </div>
+                <div id="passwordError" class="alert alert-danger small py-2 d-none"></div>
+                <div id="passwordSuccess" class="alert alert-success small py-2 d-none"></div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light flex-grow-1 border" onclick="closePasswordModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary flex-grow-1" id="submitPasswordBtn">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gsh-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .gsh-modal-content {
+        background: white;
+        width: 100%;
+        max-width: 450px;
+        border-radius: 16px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    .gsh-modal-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8fafc;
+    }
+
+    .gsh-modal-body {
+        padding: 24px;
+    }
+
+    .btn-close-modal {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #94a3b8;
+        cursor: pointer;
+        line-height: 1;
+        padding: 0;
+    }
+
+    .btn-close-modal:hover {
+        color: #1e293b;
+    }
+
+    .input-group-text {
+        color: #94a3b8;
+    }
+</style>
+
+<script>
+    function openPasswordModal() {
+        document.getElementById('passwordModal').style.display = 'flex';
+        document.getElementById('passwordError').classList.add('d-none');
+        document.getElementById('passwordSuccess').classList.add('d-none');
+        document.getElementById('changePasswordForm').reset();
+        lucide.createIcons();
+    }
+
+    function closePasswordModal() {
+        document.getElementById('passwordModal').style.display = 'none';
+    }
+
+    document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const errorDiv = document.getElementById('passwordError');
+        const successDiv = document.getElementById('passwordSuccess');
+        const submitBtn = document.getElementById('submitPasswordBtn');
+        const newPass = document.getElementById('new_password').value;
+        const confirmPass = document.getElementById('confirm_password').value;
+
+        errorDiv.classList.add('d-none');
+        successDiv.classList.add('d-none');
+
+        // Basic validation
+        if (newPass.length < 8) {
+            errorDiv.textContent = "New password must be at least 8 characters long.";
+            errorDiv.classList.remove('d-none');
+            return;
+        }
+
+        if (newPass !== confirmPass) {
+            errorDiv.textContent = "Passwords do not match.";
+            errorDiv.classList.remove('d-none');
+            return;
+        }
+
+        // Disable button and show loading
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
+
+        const formData = new FormData(this);
+
+        fetch('{% url "change_password" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                successDiv.textContent = data.message;
+                successDiv.classList.remove('d-none');
+                setTimeout(() => {
+                    closePasswordModal();
+                    window.location.reload();
+                }, 1500);
+            } else {
+                errorDiv.textContent = data.message;
+                errorDiv.classList.remove('d-none');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Update Password';
+            }
+        })
+        .catch(error => {
+            errorDiv.textContent = "An error occurred. Please try again.";
+            errorDiv.classList.remove('d-none');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Update Password';
+        });
+    });
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+        const modal = document.getElementById('passwordModal');
+        if (event.target == modal) {
+            closePasswordModal();
+        }
+    }
+</script>
+{% endblock %}

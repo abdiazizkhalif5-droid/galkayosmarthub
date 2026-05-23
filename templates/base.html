@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gaalkacyo Smart Hub - {% block page_title %}{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="/static/css/style.css" rel="stylesheet">
+  <style>
+    /* Print Button Styling */
+    .gsh-print-btn-container {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+    }
+    
+    @media print {
+      .gsh-sidebar, .gsh-topbar, .gsh-print-btn-container, .btn, .sidebar-toggle, .gsh-stepper, .gsh-topbar-actions, .gsh-search {
+        display: none !important;
+      }
+      .gsh-main { margin-left: 0 !important; width: 100% !important; padding: 0 !important; background: #fff !important; }
+      .gsh-content, .gsh-panel, .gsh-auth-bg, .gsh-auth-card { padding: 0 !important; margin: 0 !important; background: #fff !important; box-shadow: none !important; border: none !important; width: 100% !important; }
+      body { background: #fff !important; color: #000 !important; font-size: 12pt; }
+      form { display: block !important; }
+      .print-header { display: block !important; text-align: center; margin-bottom: 30px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+      .print-header h1 { margin: 0; font-size: 24pt; font-weight: bold; }
+      .print-header h3 { margin: 5px 0; font-size: 18pt; }
+      .print-footer { display: block !important; position: fixed; bottom: 0; width: 100%; text-align: center; font-size: 10pt; border-top: 1px solid #ccc; padding-top: 5px; }
+      .form-control, .form-select { border: 1px solid #000 !important; color: #000 !important; background: transparent !important; }
+      .gsh-panel-title { border-bottom: 1px solid #000 !important; color: #000 !important; margin-top: 20px !important; }
+      .row { display: flex !important; flex-wrap: wrap !important; }
+      .col-md-6 { width: 50% !important; }
+      .col-md-4 { width: 33.33% !important; }
+      .col-md-3 { width: 25% !important; }
+      .col-12 { width: 100% !important; }
+    }
+    .print-header, .print-footer { display: none; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="gsh-body {% block body_class %}{% endblock %}">
+
+<div class="gsh-layout">
+  <!-- Sidebar -->
+  <aside class="gsh-sidebar no-print" id="gshSidebar">
+    <div class="gsh-logo-container">
+      <img src="/media/Logo/logo.png" alt="Gaalkacyo" style="width: 50px; height: 50px; object-fit: contain;">
+      <span class="gsh-logo-text">Gaalkacyo<br>Smart Hub</span>
+    </div>
+    
+    <div class="gsh-menu-container">
+      {% if user.is_authenticated %}
+        {% if user.is_superuser or user.role.role_name|lower == 'super admin' or user.role.role_name|lower == 'admin' %}
+          <!-- Super Admin Sidebar -->
+          <div class="gsh-sidebar-label">Main Navigation</div>
+          <a href="{% url 'admin_dashboard' %}" class="gsh-menu-item {% if '/gov/dashboard' in request.path %}active-link{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard Overview</span>
+          </a>
+          
+          <div class="gsh-sidebar-label">Management</div>
+          <a href="{% url 'admin_managers' %}" class="gsh-menu-item {% if '/gov/managers' in request.path %}active-link{% endif %}">
+            <i data-lucide="users"></i><span>Manage Managers</span>
+          </a>
+          <a href="{% url 'admin_businesses' %}" class="gsh-menu-item {% if '/gov/businesses' in request.path %}active-link{% endif %}">
+            <i data-lucide="building"></i><span>Manage Businesses</span>
+          </a>
+          <a href="{% url 'admin_complaints' %}" class="gsh-menu-item {% if '/gov/complaints' in request.path %}active-link{% endif %}">
+            <i data-lucide="megaphone"></i><span>Complaints</span>
+          </a>
+          <a href="{% url 'admin_users' %}" class="gsh-menu-item {% if '/gov/users' in request.path %}active-link{% endif %}">
+            <i data-lucide="user-plus"></i><span>User Management</span>
+          </a>
+
+          <div class="gsh-sidebar-label">System</div>
+          <a href="{% url 'admin_tax' %}" class="gsh-menu-item {% if '/gov/tax' in request.path %}active-link{% endif %}">
+            <i data-lucide="receipt"></i><span>Tax Management</span>
+          </a>
+          <a href="{% url 'admin_announcements' %}" class="gsh-menu-item {% if '/gov/announcements' in request.path %}active-link{% endif %}">
+            <i data-lucide="bell"></i><span>City Announcements</span>
+          </a>
+          <a href="{% url 'admin_reports' %}" class="gsh-menu-item {% if '/gov/reports' in request.path %}active-link{% endif %}">
+            <i data-lucide="pie-chart"></i><span>Analytics & Reports</span>
+          </a>
+          <a href="{% url 'admin_settings' %}" class="gsh-menu-item {% if '/gov/settings' in request.path %}active-link{% endif %}">
+            <i data-lucide="settings"></i><span>System Settings</span>
+          </a>
+
+        {% elif user.role.role_name|lower == 'manager' %}
+          <!-- Manager Sidebar -->
+          <div class="gsh-sidebar-label">Main Navigation</div>
+          <a href="{% url 'manager_dashboard' %}" class="gsh-menu-item {% if '/manager/dashboard' in request.path %}active-link{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard Overview</span>
+          </a>
+          
+          <div class="gsh-sidebar-label">Business Services</div>
+          <a href="{% url 'manager_business_register' %}" class="gsh-menu-item {% if '/manager/business/register' in request.path %}active-link{% endif %}">
+            <i data-lucide="plus-circle"></i><span>Register Business</span>
+          </a>
+          <a href="{% url 'manager_businesses_records' %}" class="gsh-menu-item {% if '/manager/businesses/records' in request.path %}active-link{% endif %}">
+            <i data-lucide="database"></i><span>Business Records</span>
+          </a>
+
+          <div class="gsh-sidebar-label">Operations</div>
+          <a href="{% url 'manager_tax_management' %}" class="gsh-menu-item {% if '/manager/tax/management' in request.path %}active-link{% endif %}">
+            <i data-lucide="receipt"></i><span>Tax Management</span>
+          </a>
+          <a href="{% url 'manager_tax_pending' %}" class="gsh-menu-item {% if '/manager/tax/pending' in request.path %}active-link{% endif %}">
+            <i data-lucide="clock"></i><span>Pending Taxes</span>
+          </a>
+          <a href="{% url 'manager_payments_history' %}" class="gsh-menu-item {% if '/manager/payments/history' in request.path %}active-link{% endif %}">
+            <i data-lucide="history"></i><span>Payment History</span>
+          </a>
+          <a href="{% url 'admin_announcements' %}" class="gsh-menu-item {% if '/gov/announcements' in request.path %}active-link{% endif %}">
+            <i data-lucide="megaphone"></i><span>City Announcements</span>
+          </a>
+          <a href="{% url 'manager_analytics' %}" class="gsh-menu-item {% if '/manager/analytics' in request.path %}active-link{% endif %}">
+            <i data-lucide="bar-chart-3"></i><span>Analytics</span>
+          </a>
+          <a href="{% url 'manager_complaints' %}" class="gsh-menu-item {% if '/manager/complaints' in request.path %}active-link{% endif %}">
+            <i data-lucide="megaphone"></i><span>Complaints</span>
+          </a>
+        {% elif user.role.role_name|lower == 'business' or user.role.role_name|lower == 'ganacsade' %}
+          <!-- Business Owner Sidebar -->
+          <div class="gsh-sidebar-label">Main Navigation</div>
+          <a href="{% url 'business_dashboard' %}" class="gsh-menu-item {% if '/business/dashboard' in request.path %}active-link{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard Overview</span>
+          </a>
+          
+          <div class="gsh-sidebar-label">Business Services</div>
+          <a href="{% url 'business_profile' %}" class="gsh-menu-item {% if '/business/profile' in request.path %}active-link{% endif %}">
+            <i data-lucide="building-2"></i><span>Business Profile</span>
+          </a>
+          <a href="{% url 'business_tax_status' %}" class="gsh-menu-item {% if '/business/tax-status' in request.path %}active-link{% endif %}">
+            <i data-lucide="receipt"></i><span>Tax Status</span>
+          </a>
+          <a href="{% url 'business_documents' %}" class="gsh-menu-item {% if '/business/documents' in request.path %}active-link{% endif %}">
+            <i data-lucide="file-text"></i><span>My Documents</span>
+          </a>
+
+          <div class="gsh-sidebar-label">Support</div>
+          <a href="{% url 'business_notifications' %}" class="gsh-menu-item {% if '/business/notifications' in request.path %}active-link{% endif %}">
+            <i data-lucide="bell"></i><span>Notifications</span>
+          </a>
+          <a href="{% url 'complaint_new' %}" class="gsh-menu-item {% if '/complaints/new' in request.path %}active-link{% endif %}">
+            <i data-lucide="help-circle"></i><span>Support & Help</span>
+          </a>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="gsh-sidebar-footer">
+      {% if user.is_authenticated %}
+        <form action="{% url 'logout' %}" method="post" id="logoutForm" class="d-none">
+          {% csrf_token %}
+        </form>
+        <a href="javascript:void(0)" onclick="logout();" class="btn-logout-sidebar">
+            <i data-lucide="log-out"></i><span>Logout</span>
+          </a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <script>
+      function logout() {
+        const form = document.getElementById('logoutForm');
+        if (form) {
+          // Perform form submission, then redirect instantly
+          form.submit();
+          // Use location.replace to prevent back-button/animation history issues
+          setTimeout(() => {
+            window.location.replace("/");
+          }, 100);
+        }
+      }
+    </script>
+
+  <!-- Main Content -->
+  <main class="gsh-main" id="gshMain">
+    <!-- Topbar -->
+    <header class="gsh-topbar no-print">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light d-lg-none" id="sidebarToggleMobile">
+          <i data-lucide="menu"></i>
+        </button>
+        <h4 class="fw-bold mb-0">{% block dashboard_title %}{% endblock %}</h4>
+      </div>
+      
+      <div class="gsh-topbar-actions">
+        <div class="gsh-search d-none d-md-flex">
+          <i data-lucide="search"></i>
+          <input type="text" placeholder="Search services, businesses, tickets...">
+        </div>
+        
+        <div class="dropdown">
+          <div class="user-avatar-dropdown" data-bs-toggle="dropdown">
+            <div class="user-avatar-circle">
+              {{ user.username|first|upper }}
+            </div>
+            <i data-lucide="chevron-down" style="width:16px; color:#64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="border-radius:12px;">
+            <li><div class="dropdown-header small text-muted">{{ user.role.role_name }}</div></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#"><i data-lucide="user" class="me-2" style="width:16px"></i>My Profile</a></li>
+            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="document.getElementById('logoutForm').submit();"><i data-lucide="log-out" class="me-2" style="width:16px"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <section class="gsh-content">
+      <div class="d-flex justify-content-between align-items-center mb-4 no-print header-nav-bar">
+        <h1 class="h3 fw-bold mb-0">{% block page_title_header %}{% endblock %}</h1>
+        <div id="pageActions">
+          {% block page_actions %}{% endblock %}
+        </div>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</div>
+
+<!-- Global Print Button -->
+<div class="gsh-print-btn-container no-print" id="globalPrintContainer" style="display: none;">
+  <button type="button" class="btn btn-dark shadow-sm" onclick="window.print()" id="globalPrintBtn">
+    <i data-lucide="printer" class="me-2" style="width:18px"></i>Print Form
+  </button>
+</div>
+
+<!-- Global Print Footer -->
+<div class="print-footer">
+  <p>&copy; {{ now|date:"Y" }} Gaalkacyo Smart Hub - Official Document</p>
+  <p>System Generated | Unique ID: <span id="print-unique-id"></span></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/ui.js"></script>
+<script>
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+  
+  // Sidebar toggle persistence
+  document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('gshSidebar');
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const main = document.getElementById('gshMain');
+    
+    if (toggleBtn && sidebar) {
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+      });
+      
+      // Restore state
+      if (localStorage.getItem('sidebarCollapsed') === 'true') {
+        sidebar.classList.add('collapsed');
+      }
+    }
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

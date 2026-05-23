@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% block page_title %}Business Owner Dashboard{% endblock %}
+{% block page_title_header %}Welcome back!{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2">
+  <button class="gsh-btn-primary" style="background: white; color: var(--text-dark); border: 1px solid var(--border-color); box-shadow: var(--shadow-subtle);" onclick="window.print()">
+    <i data-lucide="printer"></i> Print Report
+  </button>
+  <a href="{% url 'business_tax_status' %}" class="gsh-btn-primary text-decoration-none">
+    <i data-lucide="plus"></i> Make Payment
+  </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% if no_business %}
+  <div class="panel-white-new text-center py-5">
+    <div class="mb-4 text-warning">
+      <i data-lucide="alert-circle" style="width:64px; height:64px"></i>
+    </div>
+    <h3 class="fw-bold">Welcome to Smart Hub!</h3>
+    <p class="text-muted mb-4">You haven't registered a business yet. Start by creating your official record.</p>
+    <a href="/business/register/" class="btn-primary text-decoration-none">
+      <i data-lucide="plus-circle"></i> Register My Business
+    </a>
+  </div>
+  {% else %}
+  
+  <!-- Stats Cards Grid -->
+  <div class="dashboard-row">
+    <!-- Tax Status Card -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(15, 23, 42, 0.1); color: var(--primary-color);">
+        <i data-lucide="shield-check"></i>
+      </div>
+      <div class="stat-card-label">Tax Status</div>
+      <div class="stat-card-value" style="font-size: 1.5rem !important;">{{ business.status }}</div>
+      <div class="stat-card-footer {% if business.status == 'APPROVED' %}trend-up{% else %}trend-down{% endif %}">
+        <i data-lucide="info" style="width: 14px;"></i> {{ business.status|title }} Record
+      </div>
+    </div>
+
+    <!-- Total Paid Card -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-color);">
+        <i data-lucide="banknote"></i>
+      </div>
+      <div class="stat-card-label">Total Paid ({{ now|date:"Y" }})</div>
+      <div class="stat-card-value" style="font-size: 1.5rem !important;">${{ total_paid_year|default:"0.00" }}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="trending-up" style="width: 14px;"></i> Annual contribution
+      </div>
+    </div>
+
+    <!-- License Validity Card -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+        <i data-lucide="calendar"></i>
+      </div>
+      <div class="stat-card-label">License Validity</div>
+      <div class="stat-card-value" style="font-size: 1.5rem !important;">{% if days_remaining %}{{ days_remaining }} Days{% else %}N/A{% endif %}</div>
+      <div class="stat-card-footer trend-up">
+        <i data-lucide="clock" style="width: 14px;"></i> Until renewal
+      </div>
+    </div>
+
+    <!-- Alerts Card -->
+    <div class="stat-card-new">
+      <div class="stat-card-icon-box" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+        <i data-lucide="bell-ring"></i>
+      </div>
+      <div class="stat-card-label">Pending Taxes</div>
+      <div class="stat-card-value" style="font-size: 1.5rem !important;">{{ unpaid_count }}</div>
+      <div class="stat-card-footer trend-down">
+        <i data-lucide="alert-circle" style="width: 14px;"></i> Action required
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-main-grid">
+    <!-- Main Content Column -->
+    <div class="d-flex flex-column gap-4">
+      <!-- Chart Panel -->
+      <div class="panel-white-new">
+        <div class="chart-header">
+          <div>
+            <h5 class="fw-bold mb-0">Revenue Overview</h5>
+            <p class="text-muted small mb-0">Monthly tax payment distribution</p>
+          </div>
+          <div class="chart-toggle">
+            <button class="chart-toggle-btn active">Monthly</button>
+            <button class="chart-toggle-btn">Quarterly</button>
+          </div>
+        </div>
+        <div style="height: 350px;">
+          <canvas id="ownerMainChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Transactions Panel -->
+      <div class="panel-white-new">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="fw-bold mb-0">Recent Transactions</h5>
+          <a href="{% url 'business_tax_status' %}" class="text-decoration-none small fw-bold" style="color: var(--accent-color);">
+            Full Statement <i data-lucide="arrow-right" style="width:14px"></i>
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Reference</th>
+                <th>Amount</th>
+                <th class="text-end">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in payments %}
+              <tr class="animate-row">
+                <td>{{ p.payment_date|date:"M d, Y" }}</td>
+                <td><code>{{ p.transaction_id }}</code></td>
+                <td>${{ p.amount_paid }}</td>
+                <td class="text-end">
+                  <span class="badge {% if p.status == 'PAID' %}bg-success{% else %}bg-warning{% endif %}" style="border-radius: 6px; padding: 6px 12px;">
+                    {{ p.status }}
+                  </span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center py-5 text-muted">No recent transactions found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Column -->
+    <div class="d-flex flex-column gap-4">
+      <!-- Business Info Card -->
+      <div class="panel-white-new">
+        <h6 class="fw-bold mb-4">Business Profile</h6>
+        <div class="text-center mb-4">
+          <div class="mx-auto mb-3" style="width: 80px; height: 80px; background: #f8fafc; border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-light);">
+            {% if business.logo %}
+            <img src="{{ business.logo.url }}" style="width: 60px; height: 60px; object-fit: contain;">
+            {% else %}
+            <i data-lucide="building" style="width: 40px; height: 40px; color: var(--text-secondary);"></i>
+            {% endif %}
+          </div>
+          <h5 class="fw-bold mb-1">{{ business.business_name }}</h5>
+          <span class="badge bg-light text-dark border">{{ business.category }}</span>
+        </div>
+        
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div style="color: var(--text-secondary);"><i data-lucide="map-pin" style="width: 18px;"></i></div>
+            <div>
+              <div class="text-muted small">Location</div>
+              <div class="fw-bold small">{{ business.location }}</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div style="color: var(--text-secondary);"><i data-lucide="phone" style="width: 18px;"></i></div>
+            <div>
+              <div class="text-muted small">Contact</div>
+              <div class="fw-bold small">{{ business.owner_phone }}</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div style="color: var(--text-secondary);"><i data-lucide="hash" style="width: 18px;"></i></div>
+            <div>
+              <div class="text-muted small">Registration No.</div>
+              <div class="fw-bold small text-success">{{ business.registration_number }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <hr class="my-4" style="opacity: 0.1;">
+        <a href="{% url 'business_profile' %}" class="btn w-100 fw-bold py-2" style="background: #f8fafc; border: 1px solid var(--border-light); color: var(--primary-color);">
+          <i data-lucide="user-cog" style="width: 16px;" class="me-2"></i> Edit Profile
+        </a>
+      </div>
+
+      <!-- Announcements Card -->
+      <div class="dashboard-panel">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h6 class="panel-title">Announcements</h6>
+          <i data-lucide="megaphone" class="panel-icon"></i>
+        </div>
+        <div class="announcement-list">
+          {% for a in announcements %}
+          <div class="announcement-item">
+            <div class="announcement-indicator"></div>
+            <div class="announcement-content">
+              <h6 class="announcement-title">{{ a.title }}</h6>
+              <p class="announcement-text">{{ a.content|truncatechars:80 }}</p>
+              <span class="announcement-date">{{ a.publish_date|date:"M d, Y" }}</span>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-msg">No active announcements.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  /* Dashboard Specific Scoped Styles */
+  .dashboard-stat-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #EEEEEE;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    transition: transform 0.2s ease;
+  }
+  .dashboard-stat-card:hover { transform: translateY(-4px); }
+  
+  .stat-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: white;
+  }
+  .stat-icon-box.bg-primary { background: #4A90E2; }
+  .stat-icon-box.bg-success { background: #10B981; }
+  .stat-icon-box.bg-warning { background: #F59E0B; }
+  .stat-icon-box.bg-danger { background: #EF4444; }
+  
+  .stat-label { font-size: 0.75rem; font-weight: 700; color: #757575; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-value { font-size: 1.5rem; font-weight: 800; color: #333333; margin: 12px 0 4px; }
+  .stat-desc { font-size: 0.8rem; color: #757575; margin: 0; }
+  .stat-badge { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+  .status-success { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+  .status-warning { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+
+  .dashboard-panel {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #EEEEEE;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+  .panel-title { font-size: 1.1rem; font-weight: 800; color: #333333; margin: 0; }
+  .panel-subtitle { font-size: 0.85rem; color: #757575; margin-top: 4px; }
+  .panel-link { font-size: 0.85rem; font-weight: 700; color: #4A90E2; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+  .panel-icon { color: #757575; width: 18px; }
+  
+  .panel-actions { background: #F5F5F5; padding: 4px; border-radius: 50px; display: flex; gap: 4px; }
+  .action-pill { border: none; background: transparent; padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; color: #757575; cursor: pointer; }
+  .action-pill.active { background: #FFFFFF; color: #333333; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+  
+  .chart-container { height: 320px; position: relative; }
+  
+  .dashboard-table thead th { background: #F9FAFB; border-bottom: 1px solid #EEEEEE; color: #757575; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; padding: 12px 16px; }
+  .dashboard-table tbody td { padding: 16px; border-bottom: 1px solid #EEEEEE; vertical-align: middle; }
+  .td-date { font-weight: 600; color: #333333; font-size: 0.9rem; }
+  .td-ref code { background: rgba(74, 144, 226, 0.05); color: #4A90E2; padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; }
+  .td-amount { font-weight: 800; color: #333333; font-size: 0.95rem; }
+  .table-badge { padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; color: white; }
+  .empty-msg { font-size: 0.9rem; color: #757575; text-align: center; }
+
+  .profile-avatar-box { width: 80px; height: 80px; margin: 0 auto 16px; }
+  .profile-img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #F5F5F5; object-fit: cover; }
+  .profile-placeholder { width: 100%; height: 100%; border-radius: 50%; background: #F5F5F5; display: grid; place-items: center; color: #757575; }
+  .profile-placeholder i { width: 32px; height: 32px; }
+  .profile-name { font-weight: 800; color: #333333; margin-bottom: 4px; }
+  .profile-badge { background: rgba(74, 144, 226, 0.1); color: #4A90E2; font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 50px; }
+  
+  .profile-info-list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+  .profile-info-item { display: flex; align-items: center; gap: 16px; padding: 8px; border-radius: 10px; transition: background 0.2s; }
+  .profile-info-item:hover { background: #F9FAFB; }
+  .info-icon { width: 32px; height: 32px; border-radius: 8px; background: #F5F5F5; display: grid; place-items: center; color: #757575; flex-shrink: 0; }
+  .info-icon i { width: 16px; height: 16px; }
+  .info-label { font-size: 0.65rem; font-weight: 800; color: #757575; text-transform: uppercase; display: block; }
+  .info-value { font-size: 0.85rem; font-weight: 700; color: #333333; display: block; }
+  .info-value.highlight { color: #4A90E2; }
+  .profile-divider { margin: 24px 0; border-color: #EEEEEE; opacity: 0.5; }
+  .profile-edit-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #F5F5F5; color: #333333; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; text-decoration: none; transition: background 0.2s; }
+  .profile-edit-btn:hover { background: #EEEEEE; }
+
+  .announcement-list { display: flex; flex-direction: column; gap: 20px; }
+  .announcement-item { display: flex; gap: 16px; position: relative; }
+  .announcement-indicator { width: 4px; background: #4A90E2; border-radius: 4px; flex-shrink: 0; }
+  .announcement-title { font-size: 0.9rem; font-weight: 800; color: #333333; margin-bottom: 4px; }
+  .announcement-text { font-size: 0.8rem; color: #757575; margin-bottom: 4px; line-height: 1.4; }
+  .announcement-date { font-size: 0.7rem; color: #94A3B8; font-weight: 600; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('ownerMainChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          datasets: [{
+            label: 'Tax Payments ($)',
+            data: {{ monthly_payments|safe }},
+            backgroundColor: '#4A90E2',
+            borderRadius: 8,
+            hoverBackgroundColor: '#357ABD',
+            barThickness: 24
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1e293b',
+              padding: 12,
+              titleFont: { size: 12, weight: 'bold', family: 'Inter' },
+              bodyFont: { size: 14, family: 'Inter' },
+              cornerRadius: 12,
+              displayColors: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9', drawBorder: false },
+              ticks: { 
+                color: '#94a3b8', 
+                font: { size: 11, weight: '500' },
+                callback: function(value) { return '$' + value; }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94a3b8', font: { size: 11, weight: '500' } }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

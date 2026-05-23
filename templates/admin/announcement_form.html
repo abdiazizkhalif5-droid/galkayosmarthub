@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block head %}
+<style>
+  :root {
+    --admin-primary: #4A90E2;
+    --admin-bg: #F5F7FA;
+    --admin-border: #E2E8F0;
+  }
+
+  .form-section {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+    border: 1px solid var(--admin-border);
+  }
+
+  .form-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2D3748;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #4A5568;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .form-control, .form-select {
+    border-radius: 10px;
+    padding: 12px 16px;
+    border: 1px solid var(--admin-border);
+    transition: all 0.2s;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+  }
+
+  .btn-submit {
+    background-color: var(--admin-primary);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+
+  .btn-submit:hover {
+    background-color: #357ABD;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+  }
+
+  @media print {
+    .gsh-sidebar, .gsh-topbar, .btn-submit, .btn-outline-secondary {
+      display: none !important;
+    }
+    .form-section {
+      box-shadow: none !important;
+      border: 1px solid #000 !important;
+      margin-bottom: 20px !important;
+      padding: 20px !important;
+    }
+    body { background: white !important; }
+  }
+</style>
+{% endblock %}
+
+{% block page_title_header %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="form-section">
+      <div class="form-section-title">
+        <i data-lucide="megaphone" class="text-primary"></i> Announcement Details
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Announcement Title</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="text-danger smaller">{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}<div class="text-danger smaller">{{ form.category.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Expiration Date (Optional)</label>
+            {{ form.expiration_date }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Announcement Image</label>
+            {{ form.image }}
+            {% if form.image.errors %}<div class="text-danger smaller">{{ form.image.errors.0 }}</div>{% endif %}
+            <div class="form-text smaller text-muted">Horizontal images work best for the carousel.</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description / Content</label>
+            {{ form.content }}
+            {% if form.content.errors %}<div class="text-danger smaller">{{ form.content.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <div class="form-check form-switch mt-2">
+              {{ form.is_active }}
+              <label class="form-check-label">Publish immediately</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-check form-switch mt-2">
+              {{ form.is_featured }}
+              <label class="form-check-label">Mark as Featured</label>
+            </div>
+          </div>
+          <div class="col-12 mt-4 d-flex gap-2">
+            <button type="submit" class="btn-submit">Save & Publish</button>
+            <button type="button" class="btn btn-outline-dark" onclick="window.print()">
+              <i data-lucide="printer" class="me-2" style="width:18px"></i>Print
+            </button>
+            <a href="{% url 'admin_announcements' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

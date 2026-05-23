@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block page_title %}System Settings{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    <div class="gsh-panel mb-4">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h2 class="title mb-1">Platform Configuration</h2>
+          <p class="text-muted mb-0">Manage global system settings, branding, and notification preferences.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <button type="button" class="btn btn-primary" id="saveAllSettings">
+            <i data-lucide="save" class="me-2" style="width:16px"></i> Save All Changes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="gsh-panel h-100">
+          <div class="gsh-panel-title mb-4"><i data-lucide="layout" class="me-2 text-primary" style="width:18px"></i> General Branding</div>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4">
+              <label class="form-label">System Name</label>
+              <input type="text" class="form-control" value="Gaalkacyo Smart Hub" placeholder="Enter system name">
+            </div>
+            <div class="mb-4">
+              <label class="form-label">City Name</label>
+              <input type="text" class="form-control" value="Gaalkacyo" placeholder="Enter city name">
+            </div>
+            <div class="mb-4">
+              <label class="form-label">System Logo</label>
+              <div class="gsh-dropzone" data-input="logoInput">
+                <i data-lucide="upload-cloud" class="mb-2" style="width:24px"></i>
+                <div>Click or drag to upload logo</div>
+              </div>
+              <input type="file" id="logoInput" class="d-none" accept="image/*">
+              <div class="form-text mt-2">Recommended size: 256x256px. PNG or SVG.</div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="gsh-panel h-100">
+          <div class="gsh-panel-title mb-4"><i data-lucide="bell" class="me-2 text-primary" style="width:18px"></i> Notification Settings</div>
+          <div class="d-grid gap-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold">Email Notifications</div>
+                <div class="smaller text-muted">Send automated emails for registrations and complaints.</div>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold">System Alerts</div>
+                <div class="smaller text-muted">Enable real-time push notifications in the admin panel.</div>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="systemAlerts" checked>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold">Audit Logging</div>
+                <div class="smaller text-muted">Log all administrative actions for security tracking.</div>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="auditLogging" checked>
+              </div>
+            </div>
+            <hr class="my-2">
+            <div class="gsh-panel-title mb-2 mt-2"><i data-lucide="shield-alert" class="me-2 text-danger" style="width:18px"></i> Danger Zone</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold text-danger">Maintenance Mode</div>
+                <div class="smaller text-muted">Temporarily disable public access to the platform.</div>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="maintenanceMode">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-control { border-radius: 12px; padding: 12px 16px; border: 1px solid var(--border-light); }
+  .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
+</style>
+
+{% block head %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const saveBtn = document.getElementById('saveAllSettings');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      saveBtn.innerHTML = '<i data-lucide="loader" class="me-2 spin" style="width:16px"></i> Saving...';
+      if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+      setTimeout(() => {
+        saveBtn.innerHTML = '<i data-lucide="check" class="me-2" style="width:16px"></i> Saved Successfully!';
+        if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+        setTimeout(() => {
+          saveBtn.innerHTML = '<i data-lucide="save" class="me-2" style="width:16px"></i> Save All Changes';
+          if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+        }, 2000);
+      }, 1500);
+    });
+  }
+});
+</script>
+<style>
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+{% endblock %}
+{% endblock %}

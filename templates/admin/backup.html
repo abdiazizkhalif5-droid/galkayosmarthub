@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block page_title %}Backup & Restore{% endblock %}
+{% block content %}
+<div class="gsh-panel mb-4">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <h2 class="title mb-1">System Data Management</h2>
+      <p class="text-muted mb-0">Ensure system reliability by managing database backups and restoration points.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+      <div class="badge bg-success p-2 px-3 rounded-pill">
+        <i data-lucide="shield-check" class="me-1" style="width:14px"></i> Auto-backup Active
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="gsh-panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="h5 fw-bold mb-0">Available Restoration Points</h3>
+        <button class="btn btn-primary btn-sm" id="generateBackupBtn">
+          <i data-lucide="plus" class="me-1" style="width:14px"></i> Create New Snapshot
+        </button>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="gsh-table">
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Size</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="fw-medium"><i data-lucide="database" class="me-2 text-muted" style="width:14px"></i> backup_2026_03_11_daily.sql</td>
+              <td>16.8 MB</td>
+              <td class="smaller text-muted">Today, 04:12 AM</td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-secondary" title="Download"><i data-lucide="download" style="width:14px"></i></button>
+                  <button class="btn btn-outline-danger" title="Delete"><i data-lucide="trash-2" style="width:14px"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="fw-medium"><i data-lucide="database" class="me-2 text-muted" style="width:14px"></i> backup_2026_03_10_daily.sql</td>
+              <td>16.5 MB</td>
+              <td class="smaller text-muted">Mar 10, 04:00 AM</td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-secondary" title="Download"><i data-lucide="download" style="width:14px"></i></button>
+                  <button class="btn btn-outline-danger" title="Delete"><i data-lucide="trash-2" style="width:14px"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="fw-medium"><i data-lucide="database" class="me-2 text-muted" style="width:14px"></i> backup_2026_03_09_manual.sql</td>
+              <td>16.2 MB</td>
+              <td class="smaller text-muted">Mar 09, 11:24 PM</td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-secondary" title="Download"><i data-lucide="download" style="width:14px"></i></button>
+                  <button class="btn btn-outline-danger" title="Delete"><i data-lucide="trash-2" style="width:14px"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="gsh-panel h-100 border-warning" style="border-width: 2px;">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="gsh-icon-circle" style="background: #FFF7ED; color: #EA580C;">
+          <i data-lucide="rotate-ccw" style="width:24px; height:24px;"></i>
+        </div>
+        <div>
+          <h3 class="h5 fw-bold mb-0 text-warning">System Restoration</h3>
+          <p class="smaller text-muted mb-0">Upload a snapshot to restore the system.</p>
+        </div>
+      </div>
+      
+      <div class="alert alert-warning smaller mb-4" style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.1); color: #92400E; border-radius: 12px;">
+        <i data-lucide="alert-triangle" class="me-2" style="width:14px"></i> <strong>Critical Warning:</strong> Restoring the system will overwrite all current database records. This action is irreversible.
+      </div>
+      
+      <form id="restoreForm">
+        <div class="mb-4">
+          <label class="form-label fw-bold">Select Backup File (.sql)</label>
+          <div class="gsh-dropzone" data-input="restoreFileInput">
+            <i data-lucide="upload-cloud" class="mb-2" style="width:24px"></i>
+            <div>Click to choose backup file</div>
+          </div>
+          <input type="file" id="restoreFileInput" class="d-none" accept=".sql">
+        </div>
+        <button type="button" class="btn btn-warning w-100 py-3 fw-bold" id="restoreBtn">
+          <i data-lucide="refresh-cw" class="me-2" style="width:18px"></i> Start Restoration
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .gsh-icon-circle { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; }
+  .gsh-dropzone { border: 2px dashed var(--border-light); border-radius: 16px; padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+  .gsh-dropzone:hover { border-color: var(--blue-accent); background: rgba(59, 130, 246, 0.02); }
+</style>
+
+{% block head %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const restoreBtn = document.getElementById('restoreBtn');
+  if (restoreBtn) {
+    restoreBtn.addEventListener('click', () => {
+      if (confirm('Are you absolutely sure you want to restore the system? All current data will be lost.')) {
+        restoreBtn.innerHTML = '<i data-lucide="loader" class="me-2 spin" style="width:18px"></i> Restoring System...';
+        if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+        setTimeout(() => {
+          alert('System restored successfully! Refreshing...');
+          location.reload();
+        }, 3000);
+      }
+    });
+  }
+  
+  const generateBtn = document.getElementById('generateBackupBtn');
+  if (generateBtn) {
+    generateBtn.addEventListener('click', () => {
+      generateBtn.innerHTML = '<i data-lucide="loader" class="me-2 spin" style="width:14px"></i> Creating...';
+      if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+      setTimeout(() => {
+        location.reload();
+      }, 1500);
+    });
+  }
+});
+</script>
+<style>
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+{% endblock %}
+{% endblock %}

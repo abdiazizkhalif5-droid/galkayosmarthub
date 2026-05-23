@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block page_title %}Complaint Submitted{% endblock %}
+{% block content %}
+<div class="gsh-panel">
+  <div class="gsh-panel-title">Thank you</div>
+  <p>Your complaint has been submitted successfully.</p>
+  <p><strong>Complaint ID:</strong> {{ ticket }}</p>
+  <p class="text-muted small">Keep this ID to track status in the future.</p>
+</div>
+{% endblock %}
